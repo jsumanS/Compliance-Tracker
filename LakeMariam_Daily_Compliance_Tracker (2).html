@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1B2B4B">
+<title>Daily Compliance Tracker — Lake Mariam H&RC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#1B2B4B; --navy-light:#243660; --navy-dark:#111C33;
+  --blue:#2E5FA3; --blue-light:#3D74C4; --blue-pale:#E8F0FB;
+  --red:#C0392B; --red-light:#E74C3C; --red-pale:#FDEAEA;
+  --gold:#C49A00; --gold-pale:#FEF3DC;
+  --green:#1D9E75; --green-light:#27AE87; --green-pale:#E1F5EE;
+  --amber:#BA7517; --amber-pale:#FEF3DC;
+  --purple:#534AB7; --purple-pale:#EEEDFE;
+  --slate:#64748B; --slate-light:#94A3B8;
+  --bg:#F7F8FC; --bg-card:#FFFFFF;
+  --border:#E2E8F0; --border-strong:#CBD5E1;
+  --text:#1A202C; --text-muted:#64748B; --text-faint:#94A3B8;
+  --font-display:'Sora',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --radius:10px; --radius-lg:16px; --radius-xl:24px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --sidebar-w:260px;
+  --header-h:64px;
+  --mobile-nav-h:60px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:var(--font-display);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════════════════════════ */
+#app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+#sidebar{
+  position:fixed;top:0;left:0;
+  width:var(--sidebar-w);height:100vh;
+  background:var(--navy);
+  display:flex;flex-direction:column;
+  z-index:100;
+  overflow-y:auto;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+#sidebar-logo{
+  padding:20px 20px 16px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  flex-shrink:0;
+}
+#sidebar-logo .facility{
+  font-size:11px;font-weight:600;
+  color:rgba(255,255,255,.5);
+  letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:4px;
+}
+#sidebar-logo .app-name{
+  font-size:15px;font-weight:700;
+  color:#fff;line-height:1.3;
+}
+#sidebar-logo .tags{
+  margin-top:8px;display:flex;gap:4px;flex-wrap:wrap;
+}
+#sidebar-logo .tag{
+  font-family:var(--font-mono);font-size:10px;
+  padding:2px 7px;border-radius:4px;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);
+}
+
+/* Shift/date meta in sidebar */
+#sidebar-meta{
+  padding:14px 16px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  flex-shrink:0;
+}
+.meta-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.meta-row:last-child{margin-bottom:0}
+.meta-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+.meta-input{
+  font-family:var(--font-mono);font-size:12px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:6px;padding:6px 10px;
+  color:#fff;outline:none;width:100%;
+}
+.meta-input:focus{border-color:var(--blue-light);background:rgba(255,255,255,.15)}
+.meta-input option{background:var(--navy);color:#fff}
+
+/* Nav */
+#sidebar-nav{flex:1;padding:12px 8px;overflow-y:auto}
+.nav-section-label{
+  font-size:10px;font-weight:600;
+  color:rgba(255,255,255,.35);
+  letter-spacing:.12em;text-transform:uppercase;
+  padding:8px 12px 4px;margin-top:4px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:8px;
+  cursor:pointer;transition:all .15s;
+  margin-bottom:2px;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:rgba(255,255,255,.1)}
+.nav-item.active{background:var(--blue);box-shadow:0 2px 8px rgba(46,95,163,.4)}
+.nav-item .nav-icon{
+  width:28px;height:28px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+}
+.nav-item .nav-label{font-size:13px;font-weight:500;color:rgba(255,255,255,.85);flex:1}
+.nav-item.active .nav-label{color:#fff;font-weight:600}
+.nav-item .nav-badge{
+  font-family:var(--font-mono);font-size:10px;
+  background:rgba(255,255,255,.15);color:rgba(255,255,255,.7);
+  padding:1px 7px;border-radius:10px;min-width:24px;text-align:center;
+}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.25);color:#fff}
+.nav-item .nav-progress{
+  font-family:var(--font-mono);font-size:10px;
+  color:rgba(255,255,255,.5);
+}
+
+/* Sidebar footer */
+#sidebar-footer{
+  padding:12px 16px;
+  border-top:1px solid rgba(255,255,255,.1);
+  flex-shrink:0;
+}
+#overall-ring{display:flex;align-items:center;gap:12px}
+.ring-container{position:relative;width:52px;height:52px;flex-shrink:0}
+.ring-container svg{transform:rotate(-90deg)}
+.ring-pct{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-family:var(--font-mono);font-size:12px;font-weight:500;color:#fff;
+}
+.ring-info .ring-label{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.08em;text-transform:uppercase}
+.ring-info .ring-count{font-size:13px;font-weight:600;color:#fff;margin-top:2px}
+.ring-info .ring-esc{font-size:11px;color:var(--red-light);margin-top:1px}
+
+/* MAIN CONTENT */
+#main{
+  margin-left:var(--sidebar-w);
+  flex:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+}
+
+/* TOP BAR (desktop) */
+#topbar{
+  height:var(--header-h);
+  background:var(--bg-card);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  position:sticky;top:0;z-index:50;
+  gap:16px;
+}
+#topbar-left{display:flex;flex-direction:column}
+#topbar-left .page-title{font-size:17px;font-weight:700;color:var(--navy)}
+#topbar-left .page-sub{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-top:1px}
+#topbar-right{display:flex;gap:8px;align-items:center}
+
+.btn{
+  font-family:var(--font-display);font-size:13px;font-weight:500;
+  padding:8px 16px;border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg-card);color:var(--text);
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.btn:hover{background:var(--bg);border-color:var(--border-strong)}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-primary:hover{background:var(--navy-light)}
+.btn-danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-danger:hover{background:var(--red-light)}
+.btn-sm{font-size:12px;padding:6px 12px}
+
+/* CONTENT AREA */
+#content{flex:1;padding:24px 28px;max-width:1100px}
+
+/* ═══════════════════════════════════════════════════════════════
+   KPI SUMMARY STRIP
+═══════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   DASHBOARD STRIP — 4 columns:
+   [Pending narrow] | [Mini-stats col] | [Goals panel] | [Calendar]
+═══════════════════════════════════════════════════════════════ */
+#dashboard-strip{
+  display:grid;
+  grid-template-columns:180px 130px 1fr 1fr;
+  gap:12px;
+  margin-bottom:20px;
+  align-items:start;
+}
+
+/* ── COL 1: Pending — narrow fixed card ── */
+#kpi-pending-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:16px 14px 14px;
+  border-top:3px solid var(--amber);
+  display:flex;flex-direction:column;gap:0;
+  min-width:0;overflow:hidden;
+}
+#kpi-pending-card .kpi-label{font-size:9px;font-weight:700;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+#kpi-pending-card .kpi-val{font-size:46px;font-weight:700;font-family:var(--font-mono);color:var(--amber);line-height:1}
+#kpi-pending-card .kpi-sub{font-size:10px;color:var(--text-faint);margin-bottom:10px;margin-top:2px}
+#kpi-pend-bar-wrap{height:4px;background:var(--border);border-radius:2px;margin-bottom:12px;overflow:hidden}
+#kpi-pend-bar{height:100%;border-radius:2px;background:var(--amber);transition:width .5s ease}
+#pend-section-breakdown{display:flex;flex-direction:column;gap:3px;border-top:1px solid rgba(186,117,23,.18);padding-top:9px}
+
+/* ── COL 2: Stacked mini-stats (narrow vertical) ── */
+#kpi-mini-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kpi-mini{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:10px 12px;
+  display:flex;flex-direction:column;gap:1px;
+  border-top:3px solid;transition:box-shadow .2s;min-width:0;
+}
+.kpi-mini:hover{box-shadow:var(--shadow)}
+.kpi-mini .kpi-label{font-size:8px;font-weight:700;color:var(--text-muted);letter-spacing:.12em;text-transform:uppercase}
+.kpi-mini .kpi-val{font-size:26px;font-weight:700;font-family:var(--font-mono);line-height:1.1}
+.kpi-mini .kpi-sub{font-size:9px;color:var(--text-faint);margin-top:1px}
+.kpi-mini .kpi-bar{height:3px;border-radius:2px;margin-top:7px;background:var(--border);overflow:hidden}
+.kpi-mini .kpi-bar-fill{height:100%;border-radius:2px;transition:width .5s ease}
+.kpi-mini-done{border-top-color:var(--blue)}
+.kpi-mini-done .kpi-val{color:var(--blue)}
+.kpi-mini-done .kpi-bar-fill{background:var(--blue)}
+.kpi-mini-esc{border-top-color:var(--red)}
+.kpi-mini-esc .kpi-val{color:var(--red)}
+.kpi-mini-esc .kpi-bar-fill{background:var(--red)}
+.kpi-mini-rate{border-top-color:var(--green)}
+.kpi-mini-rate .kpi-val{color:var(--green)}
+.kpi-mini-rate .kpi-bar-fill{background:var(--green)}
+
+/* ── COL 3: Goals / Pending Tasks panel ── */
+#goals-panel-col{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);overflow:hidden;
+  display:flex;flex-direction:column;min-width:0;
+}
+#goals-panel-header{
+  padding:10px 13px 8px;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  display:flex;align-items:center;justify-content:space-between;
+}
+#goals-panel-header .goals-title{font-size:10px;font-weight:700;color:#fff;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+#goals-panel-header .goals-count{font-family:var(--font-mono);font-size:10px;background:rgba(255,255,255,.18);color:#fff;padding:2px 7px;border-radius:8px}
+#goals-panel{padding:10px 12px;background:linear-gradient(180deg,#FAFCFF,#F4F7FF);flex:1}
+#goals-list{display:flex;flex-direction:column;gap:5px;max-height:170px;overflow-y:auto;scrollbar-width:thin}
+#goals-list::-webkit-scrollbar{width:3px}
+#goals-list::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+.goal-item{display:flex;align-items:flex-start;gap:7px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;transition:background .12s}
+.goal-item:hover{background:var(--blue-pale)}
+.goal-cb{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.goal-cb.done{background:var(--green);border-color:var(--green)}
+.goal-cb.done::after{content:'✓';font-size:9px;font-weight:700;color:#fff}
+.goal-text{font-size:11px;color:var(--text);line-height:1.4;flex:1}
+.goal-text.done-text{text-decoration:line-through;color:var(--text-faint)}
+.goal-tag{font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px;font-family:var(--font-mono);flex-shrink:0;margin-top:2px}
+#add-goal-row{display:flex;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid var(--border)}
+#add-goal-input{flex:1;font-size:11px;padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card);color:var(--text);outline:none;font-family:var(--font-display);min-width:0}
+#add-goal-input:focus{border-color:var(--blue)}
+#add-goal-btn{font-size:11px;padding:5px 10px;border-radius:6px;border:none;background:var(--navy);color:#fff;cursor:pointer;font-weight:600;white-space:nowrap;flex-shrink:0}
+#add-goal-btn:hover{background:var(--blue)}
+
+/* ── COL 4: Calendar panel ── */
+#cal-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+#cal-top{display:flex;align-items:center;justify-content:space-between;padding:9px 13px 7px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:5px;background:var(--bg)}
+#cal-top .cal-date-big{font-size:12px;font-weight:700;color:var(--navy)}
+#cal-top .cal-date-sub{font-size:9px;color:var(--text-muted);font-family:var(--font-mono)}
+#cal-view-btns{display:flex;gap:3px;flex-wrap:wrap}
+.cal-view-btn{font-size:9px;font-weight:600;padding:3px 7px;border-radius:5px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);cursor:pointer;transition:all .15s;font-family:var(--font-display);letter-spacing:.03em}
+.cal-view-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+#cal-body{display:flex;flex-direction:column;flex:1}
+#cal-grid-wrap{padding:10px 12px 12px;flex:1}
+#cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+#cal-nav .cal-nav-title{font-size:11px;font-weight:700;color:var(--navy)}
+.cal-nav-btn{background:none;border:1px solid var(--border);border-radius:5px;width:22px;height:22px;cursor:pointer;font-size:13px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cal-nav-btn:hover{background:var(--bg);color:var(--navy)}
+.cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:3px}
+.cal-dow{font-size:8px;font-weight:700;color:var(--text-faint);text-align:center;padding:2px 0;letter-spacing:.04em}
+.cal-weeks{display:flex;flex-direction:column;gap:2px}
+.cal-week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--font-mono);cursor:pointer;transition:all .15s;color:var(--text-muted);position:relative}
+.cal-day:hover{background:var(--blue-pale);color:var(--blue)}
+.cal-day.today{background:var(--navy);color:#fff;font-weight:700}
+.cal-day.today:hover{background:var(--blue)}
+.cal-day.other-month{opacity:.3}
+.cal-day.has-data::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--green)}
+.cal-day.selected{background:var(--blue-pale);color:var(--blue);font-weight:700;border:1.5px solid var(--blue)}
+.cal-week-single{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+.cal-week-day{border-radius:7px;padding:6px 3px;text-align:center;border:1px solid var(--border);background:var(--bg);cursor:pointer;transition:all .15s}
+.cal-week-day:hover{background:var(--blue-pale);border-color:var(--blue)}
+.cal-week-day.today{background:var(--navy);border-color:var(--navy)}
+.cal-week-day.today .wd-num,.cal-week-day.today .wd-dow{color:#fff}
+.wd-dow{font-size:8px;color:var(--text-faint);font-weight:600;letter-spacing:.04em}
+.wd-num{font-size:14px;font-weight:700;font-family:var(--font-mono);color:var(--text);line-height:1.2}
+.wd-dot{width:4px;height:4px;border-radius:50%;background:var(--green);margin:3px auto 0;display:none}
+.wd-dot.show{display:block}
+.cal-quarter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.cal-quarter-month{border-radius:6px;border:1px solid var(--border);padding:6px;background:var(--bg)}
+.cqm-title{font-size:9px;font-weight:700;color:var(--navy);margin-bottom:3px;text-align:center}
+.cqm-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.cqm-day{font-size:7px;font-family:var(--font-mono);text-align:center;padding:1px 0;border-radius:2px;color:var(--text-faint)}
+.cqm-day.today{background:var(--navy);color:#fff;border-radius:2px}
+.cal-annual-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+
+/* ── Legacy stub (keeps older refs safe) ── */
+#kpi-strip{display:none}
+.kpi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;display:flex;flex-direction:column;gap:4px}
+.kpi-label{font-size:9px;font-weight:700;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase}
+.kpi-val{font-size:26px;font-weight:700;font-family:var(--font-mono);line-height:1}
+.kpi-sub{font-size:10px;color:var(--text-faint);margin-top:2px}
+.kpi-bar{height:3px;border-radius:2px;margin-top:6px;background:var(--border)}
+.kpi-bar-fill{height:100%;border-radius:2px;transition:width .5s ease}
+
+/* ── Responsive breakpoints ── */
+@media(max-width:1100px){#dashboard-strip{grid-template-columns:170px 120px 1fr 1fr}}
+@media(max-width:860px){
+  #dashboard-strip{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+  #kpi-pending-card{grid-column:1;grid-row:1}
+  #kpi-mini-col{grid-column:2;grid-row:1}
+  #goals-panel-col{grid-column:1;grid-row:2}
+  #cal-panel{grid-column:2;grid-row:2}
+}
+@media(max-width:600px){
+  #dashboard-strip{grid-template-columns:1fr}
+  #kpi-mini-col{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .kpi-mini{flex:1;min-width:90px}
+  #kpi-pending-card .kpi-val{font-size:38px}
+  .cal-quarter-grid{grid-template-columns:1fr}
+  .cal-annual-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+.pend-sec-row{cursor:pointer;border-radius:6px;padding:2px 4px;transition:background .15s}
+.pend-sec-row:hover{background:rgba(186,117,23,.08)}
+
+/* Color picker button */
+.color-pick-btn{
+  width:26px;height:26px;border-radius:6px;border:2px solid rgba(255,255,255,.6);
+  cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:transform .15s,box-shadow .15s;
+  box-shadow:0 1px 4px rgba(0,0,0,.18);
+}
+.color-pick-btn:hover{transform:scale(1.15);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+
+/* Color picker modal */
+#color-picker-modal .modal{max-width:420px}
+.cp-section-preview{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:10px;margin-bottom:16px;
+  border:2px solid;transition:all .2s;
+}
+.cp-section-preview .cp-icon{font-size:22px}
+.cp-section-preview .cp-name{font-size:13px;font-weight:700}
+.cp-section-preview .cp-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid;font-family:var(--font-mono)}
+
+.cp-label{font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;display:block}
+.cp-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.cp-preset{
+  border-radius:8px;padding:8px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  border:2px solid transparent;transition:all .15s;
+}
+.cp-preset:hover{transform:scale(1.04);box-shadow:var(--shadow)}
+.cp-preset.selected{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy)}
+.cp-preset-swatch{width:28px;height:28px;border-radius:6px;border:1px solid rgba(0,0,0,.1)}
+.cp-preset-name{font-size:9px;font-weight:600;color:var(--text-muted);text-align:center;line-height:1.2}
+
+.cp-custom-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.cp-custom-label{font-size:12px;color:var(--text-muted);min-width:80px}
+.cp-color-input{width:44px;height:32px;border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:2px;}
+.cp-hex-input{font-family:var(--font-mono);font-size:12px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;width:110px;outline:none;color:var(--text);background:var(--bg)}
+.cp-hex-input:focus{border-color:var(--blue)}
+
+/* Progress bar */
+#progress-row{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:20px;
+}
+#progress-track{
+  flex:1;height:8px;background:var(--border);
+  border-radius:4px;overflow:hidden;
+}
+#progress-fill{
+  height:100%;border-radius:4px;
+  background:var(--green);
+  transition:width .4s ease,background .3s;
+}
+#progress-text{
+  font-family:var(--font-mono);font-size:12px;
+  color:var(--text-muted);white-space:nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CHECKLIST SECTIONS
+═══════════════════════════════════════════════════════════════ */
+.checklist-section{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  margin-bottom:16px;
+  overflow:hidden;
+  transition:box-shadow .2s;
+}
+.checklist-section:hover{box-shadow:var(--shadow)}
+
+.section-header{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 18px;
+  cursor:pointer;
+  user-select:none;
+  border-bottom:1px solid transparent;
+  transition:border-color .2s;
+}
+.section-header.open{border-bottom-color:var(--border)}
+.section-icon{
+  width:36px;height:36px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.section-title{font-size:14px;font-weight:700;color:var(--navy);flex:1;line-height:1.3}
+.section-tag{
+  font-family:var(--font-mono);font-size:10px;font-weight:500;
+  padding:3px 8px;border-radius:5px;
+  border:1px solid;flex-shrink:0;
+}
+.section-progress{
+  font-family:var(--font-mono);font-size:12px;
+  color:var(--text-muted);flex-shrink:0;min-width:40px;text-align:right;
+}
+.section-chevron{
+  font-size:16px;color:var(--text-faint);
+  transition:transform .2s;flex-shrink:0;
+}
+.section-chevron.open{transform:rotate(180deg)}
+
+.section-body{display:none}
+.section-body.open{display:block}
+
+/* Checklist items */
+.checklist-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 18px;
+  border-bottom:1px solid var(--border);
+  transition:background .15s;
+  position:relative;
+}
+.checklist-item:last-child{border-bottom:none}
+.checklist-item:hover{background:var(--bg)}
+.checklist-item.completed{background:#fafffe}
+.checklist-item.escalated{background:var(--red-pale)}
+
+.item-cb-wrap{
+  display:flex;flex-direction:column;gap:6px;
+  align-items:center;padding-top:1px;flex-shrink:0;
+}
+.item-cb{
+  width:22px;height:22px;border-radius:6px;
+  border:2px solid var(--border-strong);
+  background:var(--bg-card);
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.item-cb:hover{border-color:var(--blue)}
+.item-cb.checked{background:var(--green);border-color:var(--green)}
+.item-cb.checked::after{content:'✓';font-size:13px;font-weight:700;color:#fff}
+.item-cb.na-state{background:var(--border);border-color:var(--border-strong)}
+.item-cb.na-state::after{content:'—';font-size:11px;font-weight:600;color:var(--text-muted)}
+.item-id{
+  font-family:var(--font-mono);font-size:9px;font-weight:500;
+  color:var(--text-faint);letter-spacing:.05em;
+}
+
+.item-body{flex:1;min-width:0}
+.item-text{font-size:13px;font-weight:500;color:var(--text);line-height:1.5;margin-bottom:3px}
+.item-note{font-size:11px;color:var(--text-muted);line-height:1.5;padding-left:10px;border-left:2px solid var(--border);margin-bottom:6px;font-family:var(--font-mono)}
+
+.item-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{
+  font-size:11px;font-weight:500;
+  padding:3px 10px;border-radius:6px;
+  border:1px solid;cursor:pointer;
+  transition:all .15s;display:flex;align-items:center;gap:4px;
+  font-family:var(--font-display);
+}
+.chip-esc{border-color:#f09595;color:var(--red);background:var(--red-pale)}
+.chip-esc:hover,.chip-esc.active{background:var(--red);color:#fff;border-color:var(--red)}
+.chip-note{border-color:var(--border);color:var(--text-muted);background:var(--bg)}
+.chip-note:hover,.chip-note.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip-na{border-color:var(--border);color:var(--text-muted);background:var(--bg)}
+.chip-na:hover,.chip-na.active{background:var(--amber);color:#fff;border-color:var(--amber)}
+
+.note-box{
+  margin-top:8px;padding:8px 10px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;display:none;
+}
+.note-box.open{display:block}
+.note-input{
+  width:100%;border:none;background:transparent;
+  font-family:var(--font-mono);font-size:12px;color:var(--text);
+  resize:vertical;min-height:40px;outline:none;line-height:1.6;
+}
+.note-input::placeholder{color:var(--text-faint)}
+.esc-box{
+  margin-top:8px;padding:10px 12px;
+  background:var(--red-pale);border:1px solid #f09595;
+  border-radius:8px;display:none;
+}
+.esc-box.open{display:block}
+.esc-box-label{font-size:11px;font-weight:600;color:var(--red);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.esc-input{
+  width:100%;border:1px solid #f09595;border-radius:6px;
+  background:#fff;padding:6px 10px;
+  font-family:var(--font-mono);font-size:12px;color:var(--text);
+  outline:none;
+}
+.esc-input:focus{border-color:var(--red)}
+
+.esc-flag{
+  font-size:10px;font-weight:600;
+  padding:2px 8px;border-radius:4px;
+  background:var(--red);color:#fff;
+  align-self:flex-start;margin-top:2px;flex-shrink:0;
+  font-family:var(--font-mono);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   QAPI DASHBOARD TAB
+═══════════════════════════════════════════════════════════════ */
+.qapi-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:16px;margin-bottom:24px;
+}
+.qapi-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:18px 20px;
+}
+.qapi-card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.qapi-metric-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.qapi-metric-row:last-child{border-bottom:none}
+.qapi-metric-label{font-size:12px;color:var(--text-muted)}
+.qapi-metric-val{font-family:var(--font-mono);font-size:14px;font-weight:500}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot-green{background:var(--green)}
+.dot-amber{background:var(--amber)}
+.dot-red{background:var(--red)}
+
+/* QAPI log entries */
+#qapi-table-wrap{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);overflow:hidden;
+}
+.qapi-table-hdr{
+  display:grid;
+  grid-template-columns:100px 1fr 120px 120px 140px;
+  gap:0;background:var(--navy);padding:10px 16px;
+  font-size:11px;font-weight:600;color:rgba(255,255,255,.8);
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.qapi-table-row{
+  display:grid;
+  grid-template-columns:100px 1fr 120px 120px 140px;
+  gap:0;padding:10px 16px;
+  border-bottom:1px solid var(--border);
+  font-size:12px;align-items:center;
+}
+.qapi-table-row:nth-child(even){background:var(--bg)}
+.qapi-table-row:last-child{border-bottom:none}
+.qapi-add-row{
+  padding:12px 16px;
+  border-top:1px solid var(--border);
+  background:var(--bg);
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+}
+.qapi-input{
+  font-family:var(--font-mono);font-size:12px;
+  padding:6px 10px;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg-card);color:var(--text);outline:none;
+}
+.qapi-input:focus{border-color:var(--blue)}
+
+/* ═══════════════════════════════════════════════════════════════
+   ESCALATION LOG TAB
+═══════════════════════════════════════════════════════════════ */
+.log-table-wrap{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);overflow:hidden;
+}
+.log-entry{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  transition:background .15s;
+}
+.log-entry:last-child{border-bottom:none}
+.log-entry:hover{background:var(--bg)}
+.log-entry-hdr{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.log-num{
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  color:var(--text-faint);min-width:24px;
+}
+.log-section-badge{
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;
+  background:var(--red-pale);color:var(--red);border:1px solid #f09595;
+  font-family:var(--font-mono);
+}
+.log-date{font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
+.log-shift{font-size:11px;color:var(--text-muted);padding:2px 8px;background:var(--bg);border-radius:4px}
+.resolve-badge{
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;
+  font-family:var(--font-mono);margin-left:auto;
+}
+.resolve-badge.yes{background:var(--green-pale);color:var(--green)}
+.resolve-badge.no{background:var(--red-pale);color:var(--red)}
+.resolve-badge.progress{background:var(--gold-pale);color:var(--gold)}
+.log-item-text{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.log-action{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);line-height:1.5}
+.log-empty{
+  text-align:center;padding:48px 24px;
+  color:var(--text-muted);font-size:14px;
+}
+.log-empty .log-empty-icon{font-size:40px;margin-bottom:12px}
+
+/* ═══════════════════════════════════════════════════════════════
+   STAT TRACKING LOG TAB
+═══════════════════════════════════════════════════════════════ */
+.stat-entry{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);margin-bottom:12px;overflow:hidden;
+}
+.stat-entry-hdr{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;background:var(--bg);
+  border-bottom:1px solid var(--border);flex-wrap:wrap;
+}
+.stat-conf{
+  font-family:var(--font-mono);font-size:12px;font-weight:600;
+  padding:4px 10px;border-radius:6px;margin-left:auto;
+}
+.stat-conf.has-conf{background:var(--green-pale);color:var(--green)}
+.stat-conf.no-conf{background:var(--red-pale);color:var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.stat-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:14px 16px}
+.stat-field label{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+.stat-field input,.stat-field select,.stat-field textarea{
+  width:100%;font-family:var(--font-mono);font-size:12px;
+  padding:6px 10px;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg-card);color:var(--text);outline:none;
+}
+.stat-field input:focus,.stat-field select:focus,.stat-field textarea:focus{border-color:var(--blue)}
+.stat-field .yn-group{display:flex;gap:6px}
+.yn-btn{
+  flex:1;padding:6px;border:1px solid var(--border);border-radius:6px;
+  font-size:11px;font-weight:500;cursor:pointer;
+  text-align:center;transition:all .15s;background:var(--bg-card);
+  color:var(--text);font-family:var(--font-display);
+}
+.yn-btn.y.active{background:var(--green);border-color:var(--green);color:#fff}
+.yn-btn.n.active{background:var(--red);border-color:var(--red);color:#fff}
+.yn-btn.na-btn.active{background:var(--amber);border-color:var(--amber);color:#fff}
+
+/* ═══════════════════════════════════════════════════════════════
+   PHYSICIAN LOG TAB
+═══════════════════════════════════════════════════════════════ */
+.phys-entry{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);margin-bottom:12px;overflow:hidden;
+}
+.phys-entry-hdr{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;background:var(--green-pale);
+  border-bottom:1px solid #9FE1CB;flex-wrap:wrap;
+}
+.phys-entry-hdr .phys-num{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  color:var(--green);min-width:24px;
+}
+.phys-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:14px 16px}
+.phys-field label{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+.phys-field input,.phys-field select,.phys-field textarea{
+  width:100%;font-family:var(--font-mono);font-size:12px;
+  padding:6px 10px;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg-card);color:var(--text);outline:none;
+}
+.phys-field input:focus,.phys-field select:focus,.phys-field textarea:focus{border-color:var(--green)}
+
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE LAYOUT
+═══════════════════════════════════════════════════════════════ */
+#mobile-header{display:none}
+#mobile-nav{display:none}
+#overlay{display:none}
+
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.mobile-open{transform:translateX(0)}
+  #overlay{
+    display:block;position:fixed;inset:0;
+    background:rgba(0,0,0,.5);z-index:90;
+    opacity:0;pointer-events:none;transition:opacity .3s;
+  }
+  #overlay.show{opacity:1;pointer-events:all}
+  #main{margin-left:0}
+  #topbar{display:none}
+  #content{
+    padding:12px 16px;
+    padding-bottom:calc(var(--mobile-nav-h) + 20px + var(--safe-bottom));
+  }
+  #mobile-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 16px;
+    background:var(--navy);
+    position:sticky;top:0;z-index:50;
+    padding-top:calc(12px + env(safe-area-inset-top,0px));
+  }
+  #mob-menu-btn{
+    width:36px;height:36px;border-radius:8px;
+    background:rgba(255,255,255,.12);border:none;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:#fff;font-size:20px;
+  }
+  #mob-title{
+    font-size:14px;font-weight:700;color:#fff;text-align:center;flex:1;
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  #mob-actions{display:flex;gap:6px}
+  #mob-export-btn{
+    width:36px;height:36px;border-radius:8px;
+    background:rgba(255,255,255,.12);border:none;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:#fff;font-size:18px;
+  }
+  #mobile-nav{
+    display:flex;
+    position:fixed;bottom:0;left:0;right:0;
+    height:calc(var(--mobile-nav-h) + var(--safe-bottom));
+    background:var(--bg-card);
+    border-top:1px solid var(--border);
+    z-index:80;
+    padding-bottom:var(--safe-bottom);
+  }
+  .mob-tab{
+    flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;
+    cursor:pointer;border:none;background:none;
+    padding:6px 4px;transition:all .15s;
+  }
+  .mob-tab .mob-icon{font-size:20px;line-height:1}
+  .mob-tab .mob-label{font-size:9px;font-weight:500;color:var(--text-muted);letter-spacing:.03em}
+  .mob-tab.active .mob-icon,.mob-tab.active .mob-label{color:var(--blue)}
+  .mob-tab .mob-badge{
+    font-size:9px;font-family:var(--font-mono);
+    background:var(--red);color:#fff;
+    border-radius:8px;padding:0 5px;min-width:16px;text-align:center;
+    position:absolute;top:8px;right:calc(50% - 20px);
+    display:none;
+  }
+  .mob-tab .mob-badge.show{display:block}
+  .mob-tab{position:relative}
+  #kpi-strip{display:none}
+  .section-title{font-size:13px}
+  .checklist-item{padding:10px 14px}
+  .item-text{font-size:12px}
+  .qapi-table-hdr,.qapi-table-row{
+    grid-template-columns:80px 1fr 100px;
+    font-size:11px;
+  }
+  .qapi-table-hdr>:nth-child(4),.qapi-table-row>:nth-child(4),
+  .qapi-table-hdr>:nth-child(5),.qapi-table-row>:nth-child(5){display:none}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════════════════════ */
+.modal-bg{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.55);z-index:200;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+.modal-bg.show{display:flex}
+.modal{
+  background:var(--bg-card);border-radius:var(--radius-xl);
+  padding:24px;max-width:560px;width:100%;
+  max-height:85vh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);
+  animation:modal-in .2s ease;
+}
+@keyframes modal-in{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.modal-body{margin-bottom:20px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end}
+.report-pre{
+  font-family:var(--font-mono);font-size:11px;line-height:1.8;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:14px;white-space:pre-wrap;
+  max-height:340px;overflow-y:auto;color:var(--text);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EMPTY + ADD STATES
+═══════════════════════════════════════════════════════════════ */
+.add-card{
+  background:var(--bg-card);border:2px dashed var(--border);
+  border-radius:var(--radius-lg);padding:18px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;margin-bottom:16px;
+}
+.add-card-field label{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+.add-card-field input,.add-card-field select,.add-card-field textarea{
+  width:100%;font-family:var(--font-mono);font-size:12px;
+  padding:7px 10px;border:1px solid var(--border);border-radius:7px;
+  background:var(--bg-card);color:var(--text);outline:none;
+}
+.add-card-field input:focus,.add-card-field select:focus,.add-card-field textarea:focus{border-color:var(--blue)}
+.add-card-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
+.full-span{grid-column:1/-1}
+
+/* ═══════════════════════════════════════════════════════════════
+   PRINT STYLES
+═══════════════════════════════════════════════════════════════ */
+@media print{
+  #sidebar,#mobile-header,#mobile-nav,#topbar-right,#kpi-strip,
+  .item-actions,.chip,.note-box .btn,.esc-box .btn,
+  #overlay,.modal-bg{display:none!important}
+  #main{margin-left:0}
+  #content{padding:0}
+  body{background:#fff;color:#000}
+  .checklist-section{break-inside:avoid;border:1px solid #ccc;margin-bottom:8px}
+  .section-body{display:block!important}
+  .section-chevron{display:none}
+  .checklist-item{padding:6px 12px}
+  .item-text{font-size:11px}
+  .item-note{font-size:10px}
+  .item-cb{border:1.5px solid #888;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .item-cb.checked{background:#1D9E75!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  @page{margin:.5in;size:letter}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════════════════════════ */
+.hidden{display:none!important}
+.tab-content{display:none}
+.tab-content.active{display:block}
+select,input,textarea{font-family:inherit}
+</style>
+</head>
+<body>
+
+<!-- OVERLAY for mobile sidebar -->
+<div id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════════════════════════ SIDEBAR ═══════════════════════════════════ -->
+<aside id="sidebar">
+  <div id="sidebar-logo">
+    <div class="facility">Lake Mariam H&RC</div>
+    <div class="app-name">Daily Compliance<br>Tracker</div>
+    <div class="tags">
+      <span class="tag">F684</span>
+      <span class="tag">F773</span>
+      <span class="tag">F842</span>
+      <span class="tag">IJ Remediation</span>
+    </div>
+  </div>
+
+  <div id="sidebar-meta">
+    <div class="meta-row">
+      <div class="meta-label">Date</div>
+      <input type="date" class="meta-input" id="meta-date">
+    </div>
+    <div class="meta-row">
+      <div class="meta-label">Shift</div>
+      <select class="meta-input" id="meta-shift">
+        <option value="">Select shift…</option>
+        <option value="DON/Day">DON / Day Shift</option>
+        <option value="Evening">Evening Shift Supervisor</option>
+        <option value="Night">Night Shift Supervisor</option>
+        <option value="Weekend">Weekend Supervisor</option>
+      </select>
+    </div>
+    <div class="meta-row">
+      <div class="meta-label">Supervisor</div>
+      <input type="text" class="meta-input" id="meta-sup" placeholder="Print name">
+    </div>
+    <div class="meta-row">
+      <div class="meta-label">Credentials</div>
+      <input type="text" class="meta-input" id="meta-cred" placeholder="RN / LPN / DON">
+    </div>
+  </div>
+
+  <nav id="sidebar-nav">
+    <div class="nav-section-label">Checklist Sections</div>
+    <button class="nav-item active" data-tab="checklist" data-section="all" onclick="switchTab('checklist',this)">
+      <div class="nav-icon" style="background:rgba(46,95,163,.25)">📋</div>
+      <span class="nav-label">All Sections</span>
+      <span class="nav-badge" id="nav-badge-all">0/36</span>
+    </button>
+    <button class="nav-item" data-tab="checklist" data-section="A" onclick="switchToSection('A',this)">
+      <div class="nav-icon" style="background:rgba(46,95,163,.25)">🧪</div>
+      <span class="nav-label">A — STAT Lab Orders</span>
+      <span class="nav-progress" id="nav-prog-A">0/7</span>
+    </button>
+    <button class="nav-item" data-tab="checklist" data-section="B" onclick="switchToSection('B',this)">
+      <div class="nav-icon" style="background:rgba(192,57,43,.2)">🩺</div>
+      <span class="nav-label">B — Change of Condition</span>
+      <span class="nav-progress" id="nav-prog-B">0/8</span>
+    </button>
+    <button class="nav-item" data-tab="checklist" data-section="C" onclick="switchToSection('C',this)">
+      <div class="nav-icon" style="background:rgba(83,74,183,.2)">💊</div>
+      <span class="nav-label">C — Medications</span>
+      <span class="nav-progress" id="nav-prog-C">0/5</span>
+    </button>
+    <button class="nav-item" data-tab="checklist" data-section="D" onclick="switchToSection('D',this)">
+      <div class="nav-icon" style="background:rgba(15,110,86,.2)">📞</div>
+      <span class="nav-label">D — Physician Notification</span>
+      <span class="nav-progress" id="nav-prog-D">0/4</span>
+    </button>
+    <button class="nav-item" data-tab="checklist" data-section="E" onclick="switchToSection('E',this)">
+      <div class="nav-icon" style="background:rgba(186,117,23,.2)">🔒</div>
+      <span class="nav-label">E — HIPAA & PHI</span>
+      <span class="nav-progress" id="nav-prog-E">0/5</span>
+    </button>
+    <button class="nav-item" data-tab="checklist" data-section="F" onclick="switchToSection('F',this)">
+      <div class="nav-icon" style="background:rgba(27,43,75,.2)">📄</div>
+      <span class="nav-label">F — Documentation</span>
+      <span class="nav-progress" id="nav-prog-F">0/4</span>
+    </button>
+    <button class="nav-item" data-tab="checklist" data-section="G" onclick="switchToSection('G',this)">
+      <div class="nav-icon" style="background:rgba(192,57,43,.2)">🌙</div>
+      <span class="nav-label">G — Weekend/Off-Hours</span>
+      <span class="nav-progress" id="nav-prog-G">0/4</span>
+    </button>
+    <button class="nav-item" data-tab="checklist" data-section="H" onclick="switchToSection('H',this)">
+      <div class="nav-icon" style="background:rgba(46,95,163,.25)">📊</div>
+      <span class="nav-label">H — QAPI Reporting</span>
+      <span class="nav-progress" id="nav-prog-H">0/4</span>
+    </button>
+
+    <div class="nav-section-label" style="margin-top:8px">Logs & Tracking</div>
+    <button class="nav-item" data-tab="escalation" onclick="switchTab('escalation',this)">
+      <div class="nav-icon" style="background:rgba(192,57,43,.2)">⚠️</div>
+      <span class="nav-label">Escalation Log</span>
+      <span class="nav-badge" id="nav-esc-count" style="background:rgba(192,57,43,.4);color:#fff">0</span>
+    </button>
+    <button class="nav-item" data-tab="stat" onclick="switchTab('stat',this)">
+      <div class="nav-icon" style="background:rgba(186,117,23,.2)">🔬</div>
+      <span class="nav-label">STAT Order Tracker</span>
+      <span class="nav-badge" id="nav-stat-count">0</span>
+    </button>
+    <button class="nav-item" data-tab="physician" onclick="switchTab('physician',this)">
+      <div class="nav-icon" style="background:rgba(15,110,86,.2)">📝</div>
+      <span class="nav-label">Physician Notifications</span>
+      <span class="nav-badge" id="nav-phys-count">0</span>
+    </button>
+    <button class="nav-item" data-tab="qapi" onclick="switchTab('qapi',this)">
+      <div class="nav-icon" style="background:rgba(46,95,163,.25)">📈</div>
+      <span class="nav-label">QAPI Dashboard</span>
+    </button>
+  </nav>
+
+  <div id="sidebar-footer">
+    <div id="overall-ring">
+      <div class="ring-container">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/>
+          <circle id="ring-circle" cx="26" cy="26" r="22" fill="none" stroke="#1D9E75" stroke-width="4"
+            stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round" style="transition:stroke-dashoffset .5s ease,stroke .3s"/>
+        </svg>
+        <div class="ring-pct" id="ring-pct">0%</div>
+      </div>
+      <div class="ring-info">
+        <div class="ring-label">Overall Compliance</div>
+        <div class="ring-count" id="ring-count">0 of 0 complete</div>
+        <div class="ring-esc" id="ring-esc"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════ MOBILE HEADER ═══════════════════════════════════ -->
+<div id="mobile-header">
+  <button id="mob-menu-btn" onclick="toggleSidebar()">☰</button>
+  <div id="mob-title">Daily Compliance Tracker</div>
+  <div id="mob-actions">
+    <button id="mob-export-btn" onclick="showExport()">↗</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ MAIN ═══════════════════════════════════ -->
+<div id="main">
+  <!-- Desktop topbar -->
+  <div id="topbar">
+    <div id="topbar-left">
+      <div class="page-title" id="topbar-title">Daily Compliance Checklist — All Sections</div>
+      <div class="page-sub" id="topbar-sub">Lake Mariam Health and Rehabilitation Center · F684 · F773 · F842</div>
+    </div>
+    <div id="topbar-right">
+      <button class="btn btn-sm" onclick="resetDay()">🔄 New Day</button>
+      <button class="btn btn-sm" onclick="window.print()">🖨 Print</button>
+      <button class="btn btn-sm btn-primary" onclick="showExport()">↗ Export Report</button>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ═══ DASHBOARD STRIP ═══ -->
+    <div id="dashboard-strip">
+
+      <!-- COL 1: Pending — narrow fixed -->
+      <div id="kpi-pending-card">
+        <div class="kpi-label">⏳ Pending</div>
+        <div class="kpi-val" id="kpi-pend-val">0</div>
+        <div class="kpi-sub" id="kpi-pend-sub">items remaining</div>
+        <div id="kpi-pend-bar-wrap"><div id="kpi-pend-bar" style="width:100%"></div></div>
+        <div id="pend-section-breakdown"></div>
+      </div>
+
+      <!-- COL 2: Stacked mini-stats (narrow vertical) -->
+      <div id="kpi-mini-col">
+        <div class="kpi-mini kpi-mini-done">
+          <div class="kpi-label">✅ Completed</div>
+          <div class="kpi-val" id="kpi-done-val">0</div>
+          <div class="kpi-sub">of <span id="kpi-total-val">0</span> items</div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-done-bar" style="width:0%"></div></div>
+        </div>
+        <div class="kpi-mini kpi-mini-esc">
+          <div class="kpi-label">⚠ Escalated</div>
+          <div class="kpi-val" id="kpi-esc-val">0</div>
+          <div class="kpi-sub">require action</div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-esc-bar" style="width:0%"></div></div>
+        </div>
+        <div class="kpi-mini kpi-mini-rate">
+          <div class="kpi-label">📊 Rate</div>
+          <div class="kpi-val" id="kpi-rate-val">0%</div>
+          <div class="kpi-sub">compliance today</div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-rate-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- COL 3: Today's Goals / Pending Tasks -->
+      <div id="goals-panel-col">
+        <div id="goals-panel-header">
+          <div class="goals-title">🎯 Today's Goals</div>
+          <span class="goals-count" id="goals-done-count">0/5</span>
+        </div>
+        <div id="goals-panel">
+          <div id="goals-list"></div>
+          <div id="add-goal-row">
+            <input id="add-goal-input" type="text" placeholder="Add a goal for today…" onkeydown="if(event.key==='Enter')addGoal()">
+            <button id="add-goal-btn" onclick="addGoal()">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 4: Calendar -->
+      <div id="cal-panel">
+        <div id="cal-top">
+          <div>
+            <div class="cal-date-big" id="cal-today-label">—</div>
+            <div class="cal-date-sub" id="cal-today-sub">—</div>
+          </div>
+          <div id="cal-view-btns">
+            <button class="cal-view-btn active" onclick="setCalView('day',this)">Day</button>
+            <button class="cal-view-btn" onclick="setCalView('week',this)">Week</button>
+            <button class="cal-view-btn" onclick="setCalView('month',this)">Month</button>
+            <button class="cal-view-btn" onclick="setCalView('quarter',this)">Quarter</button>
+            <button class="cal-view-btn" onclick="setCalView('annual',this)">Annual</button>
+          </div>
+        </div>
+        <div id="cal-body">
+          <div id="cal-grid-wrap">
+            <div id="cal-nav">
+              <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+              <div class="cal-nav-title" id="cal-nav-title">—</div>
+              <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+            </div>
+            <div id="cal-render"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dashboard-strip -->
+
+    <!-- TAB CONTENTS -->
+    <!-- Progress -->
+    <div id="progress-row">
+      <div id="progress-track"><div id="progress-fill"></div></div>
+      <div id="progress-text">0 of 0 items completed</div>
+    </div>
+
+    <!-- TAB CONTENTS -->
+    <div id="tab-checklist" class="tab-content active"></div>
+    <div id="tab-escalation" class="tab-content"></div>
+    <div id="tab-stat" class="tab-content"></div>
+    <div id="tab-physician" class="tab-content"></div>
+    <div id="tab-qapi" class="tab-content"></div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MOBILE NAV -->
+<nav id="mobile-nav">
+  <button class="mob-tab active" data-tab="checklist" onclick="mobileSwitchTab('checklist',this)">
+    <div class="mob-icon">📋</div>
+    <div class="mob-label">Checklist</div>
+  </button>
+  <button class="mob-tab" data-tab="escalation" onclick="mobileSwitchTab('escalation',this)">
+    <div class="mob-icon">⚠️</div>
+    <div class="mob-label">Escalations</div>
+    <div class="mob-badge" id="mob-esc-badge">0</div>
+  </button>
+  <button class="mob-tab" data-tab="stat" onclick="mobileSwitchTab('stat',this)">
+    <div class="mob-icon">🔬</div>
+    <div class="mob-label">STAT Log</div>
+  </button>
+  <button class="mob-tab" data-tab="physician" onclick="mobileSwitchTab('physician',this)">
+    <div class="mob-icon">📞</div>
+    <div class="mob-label">Physician</div>
+  </button>
+  <button class="mob-tab" data-tab="qapi" onclick="mobileSwitchTab('qapi',this)">
+    <div class="mob-icon">📈</div>
+    <div class="mob-label">QAPI</div>
+  </button>
+</nav>
+
+<!-- EXPORT MODAL -->
+<div class="modal-bg" id="modal-export">
+  <div class="modal">
+    <div class="modal-title">📤 Export Compliance Report</div>
+    <div class="modal-body">
+      <pre class="report-pre" id="report-content"></pre>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('modal-export').classList.remove('show')">Close</button>
+      <button class="btn btn-primary" onclick="copyReport()">📋 Copy to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM RESET MODAL -->
+<div class="modal-bg" id="modal-reset">
+  <div class="modal">
+    <div class="modal-title">🔄 Start New Day?</div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text-muted);line-height:1.6">This will clear all checklist responses, notes, STAT entries, and physician log entries for today. Historical QAPI dashboard data will be preserved.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('modal-reset').classList.remove('show')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmReset()">Yes, Start New Day</button>
+    </div>
+  </div>
+</div>
+
+<!-- COLOR PICKER MODAL -->
+<div class="modal-bg" id="color-picker-modal">
+  <div class="modal">
+    <div class="modal-title">🎨 Change Section Color</div>
+    <div class="modal-body">
+      <!-- Live preview -->
+      <div class="cp-section-preview" id="cp-preview">
+        <div class="cp-icon" id="cp-prev-icon"></div>
+        <div style="flex:1">
+          <div class="cp-name" id="cp-prev-name"></div>
+          <div class="cp-tag" id="cp-prev-tag" style="display:inline-block;margin-top:4px"></div>
+        </div>
+      </div>
+      <!-- Preset swatches -->
+      <span class="cp-label">Choose a Preset</span>
+      <div class="cp-presets" id="cp-presets"></div>
+      <!-- Custom color -->
+      <span class="cp-label">Custom Color</span>
+      <div class="cp-custom-row">
+        <span class="cp-custom-label">Accent color</span>
+        <input type="color" class="cp-color-input" id="cp-color-wheel" oninput="onColorWheelChange(this.value,'color')">
+        <input type="text" class="cp-hex-input" id="cp-hex-color" placeholder="#1565C0" oninput="onHexInput(this.value,'color')">
+      </div>
+      <div class="cp-custom-row" style="margin-top:6px">
+        <span class="cp-custom-label">Background</span>
+        <input type="color" class="cp-color-input" id="cp-bg-wheel" oninput="onColorWheelChange(this.value,'bg')">
+        <input type="text" class="cp-hex-input" id="cp-hex-bg" placeholder="#E3F0FF" oninput="onHexInput(this.value,'bg')">
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn btn-sm" onclick="resetSectionColor()" style="font-size:11px">↩ Reset to Default</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('color-picker-modal').classList.remove('show')">Cancel</button>
+      <button class="btn btn-primary" onclick="applySectionColor()">Apply Color</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// DATA DEFINITIONS
+// ════════════════════════════════════════════════════════════════
+const DEFAULT_SECTION_COLORS = {
+  A:{color:'#1565C0',bg:'#E3F0FF'}, // Deep Blue
+  B:{color:'#B71C1C',bg:'#FDEAEA'}, // Deep Red
+  C:{color:'#4527A0',bg:'#EDE7F6'}, // Deep Purple
+  D:{color:'#00695C',bg:'#E0F2F1'}, // Deep Teal
+  E:{color:'#E65100',bg:'#FFF3E0'}, // Deep Orange
+  F:{color:'#1B5E20',bg:'#E8F5E9'}, // Deep Green
+  G:{color:'#880E4F',bg:'#FCE4EC'}, // Deep Pink
+  H:{color:'#0D47A1',bg:'#E8EAF6'}, // Indigo
+};
+
+const PRESET_COLORS = [
+  {color:'#1565C0',bg:'#E3F0FF',label:'Navy Blue'},
+  {color:'#B71C1C',bg:'#FDEAEA',label:'Crimson'},
+  {color:'#4527A0',bg:'#EDE7F6',label:'Deep Purple'},
+  {color:'#00695C',bg:'#E0F2F1',label:'Teal'},
+  {color:'#E65100',bg:'#FFF3E0',label:'Burnt Orange'},
+  {color:'#1B5E20',bg:'#E8F5E9',label:'Forest Green'},
+  {color:'#880E4F',bg:'#FCE4EC',label:'Magenta'},
+  {color:'#0D47A1',bg:'#E8EAF6',label:'Indigo'},
+  {color:'#F9A825',bg:'#FFFDE7',label:'Amber Gold'},
+  {color:'#37474F',bg:'#ECEFF1',label:'Slate'},
+  {color:'#6A1515',bg:'#FBE9E9',label:'Burgundy'},
+  {color:'#1A6B3C',bg:'#E6F4EC',label:'Emerald'},
+  {color:'#4E342E',bg:'#EFEBE9',label:'Brown'},
+  {color:'#283593',bg:'#E8EAF6',label:'Cobalt'},
+  {color:'#558B2F',bg:'#F1F8E9',label:'Olive Green'},
+  {color:'#6A1B9A',bg:'#F3E5F5',label:'Violet'},
+];
+
+function getSectionColor(secId){
+  if(state.sectionColors&&state.sectionColors[secId]) return state.sectionColors[secId];
+  return DEFAULT_SECTION_COLORS[secId]||{color:'#2E5FA3',bg:'#E8F0FB'};
+}
+
+const SECTIONS = [
+  {id:'A',name:'STAT Laboratory Order Verification',tag:'F773',icon:'🧪',items:[
+    {id:'A1',text:'Review STAT Order Tracking Log from prior shift — confirm every STAT order has a portal confirmation number',note:'Portal confirmation # MANDATORY. If any missing → escalate immediately to DON.',esc:true},
+    {id:'A2',text:'Verify all STAT technician arrivals documented within 90-minute window',note:'Any >90 min without documented escalation → flag and report to DON.',esc:true},
+    {id:'A3',text:'Confirm all specimens collected; specimen type, technician name, and collection time documented',note:'Check STAT Tracking Log completeness at nursing station.',esc:false},
+    {id:'A4',text:'Confirm all STAT results received within expected laboratory turnaround time',note:'If result not received → contact lab immediately and document action.',esc:true},
+    {id:'A5',text:'Verify all abnormal/critical lab results have physician notification documented within required timeframe',note:'Provider name, time of call, orders received must appear in nursing note.',esc:true},
+    {id:'A6',text:'Confirm no verbal-only or manual-entry STAT order submissions from prior shift',note:'Any non-portal submission = non-compliant → immediate staff remediation required.',esc:true},
+    {id:'A7',text:'Review any specimen failure events — confirm redraw orders obtained and executed',note:'Specimen failure without documented redraw = escalation trigger → notify DON.',esc:true},
+  ]},
+  {id:'B',name:'Change-of-Condition & Clinical Assessment',tag:'F684',icon:'🩺',items:[
+    {id:'B1',text:'Review all change-of-condition events from prior 24 hours — confirm nursing assessment present for each',note:'Identify all residents with clinical change; verify a complete assessment note exists.',esc:false},
+    {id:'B2',text:'Verify nursing assessment documented within 30 minutes of each reported change',note:'Must include: O2 sat, vital signs, neuro status, respiratory character, skin.',esc:true},
+    {id:'B3',text:'Confirm no CNA report was dismissed without a documented licensed nurse assessment',note:'Any dismissed CNA report = immediate corrective review — no exceptions.',esc:true},
+    {id:'B4',text:'Verify vital signs documented with actual numeric values — no undocumented "unable to obtain"',note:'Flag any vital sign notation without actual numeric values; initiate corrective review.',esc:true},
+    {id:'B5',text:'Review chest X-ray and radiology reports received — confirm all abnormal results reported to ordering provider',note:'Abnormal X-ray without documented provider notification = immediate escalation.',esc:true},
+    {id:'B6',text:'Confirm physician notification documented for all change-of-condition events requiring escalation',note:'Provider name, time of call, SBAR content, and orders received required.',esc:false},
+    {id:'B7',text:'Verify all residents on oxygen therapy have connected and functioning oxygen equipment',note:'Physical equipment check — document device status, liter flow, and connection verified.',esc:true},
+    {id:'B8',text:'Confirm nursing documentation completed in real time — no undocumented gaps in clinical notes',note:'Late entries must identify original event time, documentation time, and reason for delay.',esc:false},
+  ]},
+  {id:'C',name:'Medication Administration Verification',tag:'F684',icon:'💊',items:[
+    {id:'C1',text:'Audit MAR for high-risk medications: antibiotics, anticoagulants, cardiac drugs, insulin',note:'Verify each administered on schedule. Any missed dose → physician notification required.',esc:false},
+    {id:'C2',text:'Confirm all missed doses documented with reason and physician notification record',note:'Antibiotic or cardiac omission without physician contact = immediate escalation.',esc:true},
+    {id:'C3',text:'Review medication refusal events — confirm physician and family notification documented',note:'Refusal of high-risk med without physician notification = non-compliant.',esc:true},
+    {id:'C4',text:'Verify shift-change verbal high-risk medication handoff completed and documented',note:'Both outgoing and oncoming nurse signatures on MAR required for each high-risk med.',esc:true},
+    {id:'C5',text:'Confirm automated dispensing cabinet pulls documented for all administered medications',note:'Undocumented pulls require immediate supervisor investigation and incident report.',esc:false},
+  ]},
+  {id:'D',name:'Physician Notification Compliance',tag:'F684/F773',icon:'📞',items:[
+    {id:'D1',text:'Review Physician Notification Log — confirm all contacts completed within defined timeframes',note:'O2 sat <90%: 15 min · Temp >101.5°F: 30 min · Abnormal STAT: 30 min · Critical value: Immediate.',esc:false},
+    {id:'D2',text:'Verify all telephone physician contacts documented with complete SBAR elements',note:'Must include: provider name, time, clinical info shared, orders received, read-back.',esc:false},
+    {id:'D3',text:'Confirm no abnormal diagnostic results pending without documented provider notification',note:'Any result in portal without documented notification = immediate escalation.',esc:true},
+    {id:'D4',text:'Verify all verbal orders received documented with read-back confirmation notation',note:'Read-back confirmation required for every telephonic verbal order — no exceptions.',esc:false},
+  ]},
+  {id:'E',name:'HIPAA & PHI Safeguarding',tag:'F842',icon:'🔒',items:[
+    {id:'E1',text:'Conduct spot privacy interview: 1 randomly selected nurse — confirm PHI communication channel used this shift',note:'Acceptable only: hardwired station phone, encrypted fax, or approved secure platform.',esc:true},
+    {id:'E2',text:'Verify no resident PHI transmitted via personal consumer mobile devices this shift',note:'Any confirmed personal device PHI transmission = immediate investigation + corrective action.',esc:true},
+    {id:'E3',text:'Confirm all clinical communications involving PHI used approved secure channels only',note:'Text, iMessage, WhatsApp, personal email = PROHIBITED. Grounds for immediate termination.',esc:false},
+    {id:'E4',text:'Verify all medical records completed contemporaneously — no retroactive record entries post-adverse event',note:'Any retroactive documentation following adverse event → immediate legal counsel notification.',esc:true},
+    {id:'E5',text:'Confirm PHI Deletion Attestation Forms on file for all licensed nursing staff assigned this shift',note:'Missing attestation = staff may not be cleared for patient care until form is completed.',esc:true},
+  ]},
+  {id:'F',name:'Documentation Integrity Audit',tag:'F684/F842',icon:'📄',items:[
+    {id:'F1',text:'Pull 3 random nursing notes from prior 24 hours — verify completeness against required elements',note:'Each note must include: clinical findings, vitals, physician notification, interventions, follow-up.',esc:false},
+    {id:'F2',text:'Confirm no blank or incomplete fields in STAT Order Tracking Logs at nursing station',note:'Incomplete Tracking Logs must be corrected by submitting nurse before end of shift.',esc:true},
+    {id:'F3',text:'Review any Late Entry notations — confirm original event time and delay reason documented',note:'Late entries without event-time notation = documentation integrity concern → supervisor review.',esc:true},
+    {id:'F4',text:'Verify incident reports filed for all adverse events, specimen failures, and missed medications',note:'Unreported adverse events require immediate incident report initiation.',esc:true},
+  ]},
+  {id:'G',name:'Weekend / Off-Hours Supervisory Controls',tag:'F684/F773',icon:'🌙',items:[
+    {id:'G1',text:'Weekend supervisor confirms current competency validation for STAT portal and sepsis protocols',note:'Expired competency → supervisor may not fulfill STAT oversight role until validated.',esc:true},
+    {id:'G2',text:'Beginning-of-shift: review all pending STAT orders from prior shift — confirm portal submissions verified',note:'No STAT orders transferred without confirmed portal confirmation numbers.',esc:true},
+    {id:'G3',text:'Weekend supervisor STAT order sign-off within 30 min for all new STAT entries this shift',note:'Each STAT submission requires supervisory review of confirmation number.',esc:true},
+    {id:'G4',text:'Shift supervisor log entry completed: outstanding orders, at-risk residents, notifications made',note:'Shift log must be completed and signed before supervisor departs at end of shift.',esc:false},
+  ]},
+  {id:'H',name:'QAPI Data Capture & Escalation Reporting',tag:'QAPI',icon:'📊',items:[
+    {id:'H1',text:'Record all escalated items in Daily Escalation Log with: item, time discovered, action taken, follow-up required',note:'All YES — ESCALATE items on this checklist must appear in the Escalation Log.',esc:false},
+    {id:'H2',text:'Count and record: STAT orders reviewed, compliant, non-compliant, escalated for daily QAPI tally',note:'This data feeds the monthly QAPI KPI dashboard — accuracy is required.',esc:false},
+    {id:'H3',text:'Submit completed checklist to DON by end of shift (overnight shifts: by 0900)',note:'Incomplete submission = supervisory accountability finding.',esc:true},
+    {id:'H4',text:'Confirm DON morning stand-up review scheduled and attendance confirmed for 0800',note:'DON or designee must be present. Absence requires documented alternate reviewer.',esc:true},
+  ]},
+];
+
+// ════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════
+let state = {
+  meta:{date:'',shift:'',supervisor:'',credentials:''},
+  items:{}, // itemId -> {checked,na,esc,note,escNote}
+  escalationLog:[], // [{id,date,shift,section,itemId,finding,action,notified,followup,resolved}]
+  statLog:[],       // [{id,date,shift,resident,provider,tests,confNum,expectedArrival,actualArrival,esc90,collected,resultRcvd,abnormal,physicianNotified}]
+  physLog:[],       // [{id,date,shift,resident,room,finding,provider,sbar,orders,callTime,nurseInitials}]
+  qapiLog:[],       // [{date,stat,physician,medication,doc,phi,escalations,supervisor}]
+};
+
+function initState(){
+  SECTIONS.forEach(s=>s.items.forEach(item=>{
+    state.items[item.id]={checked:false,na:false,esc:false,note:'',escNote:''};
+  }));
+  if(!state.sectionColors) state.sectionColors={};
+}
+
+function saveState(){
+  try{localStorage.setItem('lmhrc_compliance',JSON.stringify(state));}catch(e){}
+}
+function loadState(){
+  try{
+    const s=localStorage.getItem('lmhrc_compliance');
+    if(s){const parsed=JSON.parse(s);Object.assign(state,parsed);}
+  }catch(e){}
+  // ensure all items exist
+  SECTIONS.forEach(s=>s.items.forEach(item=>{
+    if(!state.items[item.id])state.items[item.id]={checked:false,na:false,esc:false,note:'',escNote:''};
+  }));
+  if(!state.escalationLog)state.escalationLog=[];
+  if(!state.statLog)state.statLog=[];
+  if(!state.physLog)state.physLog=[];
+  if(!state.qapiLog)state.qapiLog=[];
+  if(!state.sectionColors)state.sectionColors={};
+}
+
+// ════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════════
+let currentTab = 'checklist';
+let currentSection = 'all';
+
+function switchTab(tab, el){
+  currentTab = tab;
+  // Deactivate all nav items
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  // Show tab
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  // Update topbar title
+  const titles={checklist:'Daily Compliance Checklist',escalation:'Escalation Log',stat:'STAT Order Tracking Log',physician:'Physician Notification Log',qapi:'QAPI Dashboard'};
+  document.getElementById('topbar-title').textContent = titles[tab]||'';
+  document.getElementById('mob-title').textContent = titles[tab]||'';
+  if(tab==='qapi') renderQAPI();
+  closeSidebar();
+}
+
+function switchToSection(sec, el){
+  currentSection = sec;
+  switchTab('checklist', el);
+  setTimeout(()=>{
+    const secEl = document.getElementById('section-'+sec);
+    if(secEl){secEl.scrollIntoView({behavior:'smooth',block:'start'});}
+    // open that section
+    const body = document.getElementById('sec-body-'+sec);
+    const chev = document.getElementById('sec-chev-'+sec);
+    const hdr  = document.getElementById('sec-hdr-'+sec);
+    if(body&&!body.classList.contains('open')){
+      body.classList.add('open');
+      if(chev)chev.classList.add('open');
+      if(hdr)hdr.classList.add('open');
+    }
+  },100);
+}
+
+function mobileSwitchTab(tab, el){
+  document.querySelectorAll('.mob-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  switchTab(tab, null);
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active',n.dataset.tab===tab&&!n.dataset.section&&tab!=='checklist');
+  });
+  if(tab==='checklist'){
+    document.querySelector('.nav-item[data-section="all"]').classList.add('active');
+  }
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function toggleSection(id){
+  const body=document.getElementById('sec-body-'+id);
+  const chev=document.getElementById('sec-chev-'+id);
+  const hdr=document.getElementById('sec-hdr-'+id);
+  const open=body.classList.toggle('open');
+  chev.classList.toggle('open',open);
+  hdr.classList.toggle('open',open);
+}
+
+// ════════════════════════════════════════════════════════════════
+// CHECKLIST RENDERING
+// ════════════════════════════════════════════════════════════════
+function renderChecklist(){
+  const container = document.getElementById('tab-checklist');
+  container.innerHTML = '';
+  SECTIONS.forEach(sec=>{
+    const {color,bg} = getSectionColor(sec.id);
+    const secEl = document.createElement('div');
+    secEl.className='checklist-section';
+    secEl.id='section-'+sec.id;
+    secEl.style.borderLeft=`4px solid ${color}`;
+    const done = sec.items.filter(i=>state.items[i.id]&&state.items[i.id].checked).length;
+    const total = sec.items.filter(i=>!state.items[i.id]?.na).length;
+    secEl.innerHTML=`
+      <div class="section-header" id="sec-hdr-${sec.id}" onclick="toggleSection('${sec.id}')" style="background:${bg}20">
+        <div class="section-icon" style="background:${bg};border:1.5px solid ${color}30">${sec.icon}</div>
+        <div class="section-title" style="color:${color}">Section ${sec.id} — ${sec.name}</div>
+        <div class="section-tag" style="color:${color};border-color:${color};background:${bg}">${sec.tag}</div>
+        <div class="section-progress" id="sec-prog-${sec.id}">${done}/${total}</div>
+        <button class="color-pick-btn" id="cpbtn-${sec.id}" onclick="openColorPicker('${sec.id}',event)" title="Change section color" style="background:${color}" aria-label="Change color for section ${sec.id}">🎨</button>
+        <div class="section-chevron" id="sec-chev-${sec.id}">⌄</div>
+      </div>
+      <div class="section-body open" id="sec-body-${sec.id}">
+        ${sec.items.map(item=>renderItem(item,color,bg)).join('')}
+      </div>`;
+    container.appendChild(secEl);
+  });
+}
+
+function renderItem(item, secColor, secBg){
+  const st = state.items[item.id]||{};
+  const cbClass = st.checked?'checked':st.na?'na-state':'';
+  const itemClass = st.esc?'escalated':st.checked?'completed':'';
+  return `
+  <div class="checklist-item ${itemClass}" id="item-row-${item.id}">
+    <div class="item-cb-wrap">
+      <div class="item-cb ${cbClass}" id="cb-${item.id}" onclick="toggleCheck('${item.id}')" title="Mark complete" style="${st.checked?'background:'+secColor+';border-color:'+secColor:''}"></div>
+      <div class="item-id" style="color:${secColor};background:${secBg};border:1px solid ${secColor}22;border-radius:4px;padding:1px 5px">${item.id}</div>
+    </div>
+    <div class="item-body">
+      <div class="item-text" id="item-text-${item.id}">${item.text}</div>
+      <div class="item-note" style="border-left-color:${secColor}44">➤ ${item.note}</div>
+      <div class="item-actions">
+        ${item.esc?`<button class="chip chip-esc ${st.esc?'active':''}" id="chip-esc-${item.id}" onclick="toggleEsc('${item.id}')">⚠ Escalate</button>`:''}
+        <button class="chip chip-note ${st.note?'active':''}" id="chip-note-${item.id}" onclick="toggleNote('${item.id}')">✏ Note</button>
+        <button class="chip chip-na ${st.na?'active':''}" id="chip-na-${item.id}" onclick="toggleNA('${item.id}')">N/A</button>
+      </div>
+      <div class="note-box ${st.note?'open':''}" id="note-box-${item.id}">
+        <textarea class="note-input" placeholder="Enter note, finding, or corrective action…" id="note-in-${item.id}" oninput="saveNote('${item.id}',this.value)" rows="2">${st.note||''}</textarea>
+      </div>
+      <div class="esc-box ${st.esc?'open':''}" id="esc-box-${item.id}">
+        <div class="esc-box-label">⚠️ Escalation Required — Document action taken:</div>
+        <input class="esc-input" type="text" placeholder="Action taken / Notified: Name, Title, Time, Response…" id="esc-in-${item.id}" value="${st.escNote||''}" oninput="saveEscNote('${item.id}',this.value)">
+      </div>
+    </div>
+    ${item.esc?`<div class="esc-flag" style="background:${secColor}">ESC</div>`:''}
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════════
+// ITEM INTERACTIONS
+// ════════════════════════════════════════════════════════════════
+function toggleCheck(id){
+  const st=state.items[id];
+  st.checked=!st.checked;
+  if(st.checked)st.na=false;
+  const cb=document.getElementById('cb-'+id);
+  cb.className='item-cb'+(st.checked?' checked':st.na?' na-state':'');
+  const naChip=document.getElementById('chip-na-'+id);
+  if(naChip)naChip.classList.toggle('active',st.na);
+  updateItemRow(id);
+  updateProgress();
+  saveState();
+}
+function toggleNA(id){
+  const st=state.items[id];
+  st.na=!st.na;
+  if(st.na)st.checked=false;
+  const cb=document.getElementById('cb-'+id);
+  cb.className='item-cb'+(st.na?' na-state':'');
+  const naChip=document.getElementById('chip-na-'+id);
+  if(naChip)naChip.classList.toggle('active',st.na);
+  updateItemRow(id);
+  updateProgress();
+  saveState();
+}
+function toggleEsc(id){
+  const st=state.items[id];
+  st.esc=!st.esc;
+  const chip=document.getElementById('chip-esc-'+id);
+  if(chip)chip.classList.toggle('active',st.esc);
+  const box=document.getElementById('esc-box-'+id);
+  if(box)box.classList.toggle('open',st.esc);
+  updateItemRow(id);
+  updateProgress();
+  saveState();
+}
+function toggleNote(id){
+  const box=document.getElementById('note-box-'+id);
+  const chip=document.getElementById('chip-note-'+id);
+  const open=box.classList.toggle('open');
+  if(chip)chip.classList.toggle('active',open);
+  if(open)document.getElementById('note-in-'+id)?.focus();
+}
+function saveNote(id,val){state.items[id].note=val;document.getElementById('chip-note-'+id)?.classList.toggle('active',!!val);saveState();}
+function saveEscNote(id,val){state.items[id].escNote=val;saveState();}
+
+function updateItemRow(id){
+  const st=state.items[id];
+  const row=document.getElementById('item-row-'+id);
+  if(!row)return;
+  row.className='checklist-item'+(st.esc?' escalated':st.checked?' completed':'');
+}
+
+// ════════════════════════════════════════════════════════════════
+// PROGRESS CALCULATIONS
+// ════════════════════════════════════════════════════════════════
+function updateProgress(){
+  let total=0,done=0,esc=0;
+  const secPending=[];
+
+  SECTIONS.forEach(sec=>{
+    let sdone=0,stotal=0;
+    sec.items.forEach(item=>{
+      const st=state.items[item.id];
+      if(!st.na){total++;stotal++;}
+      if(st.checked&&!st.na){done++;sdone++;}
+      if(st.esc)esc++;
+    });
+    const spending=stotal-sdone;
+    secPending.push({id:sec.id,name:sec.name,icon:sec.icon,color:sec.color,bg:sec.bg,pending:spending,total:stotal,done:sdone});
+    const progEl=document.getElementById('sec-prog-'+sec.id);
+    if(progEl)progEl.textContent=`${sdone}/${stotal}`;
+    const navEl=document.getElementById('nav-prog-'+sec.id);
+    if(navEl)navEl.textContent=`${sdone}/${stotal}`;
+  });
+
+  const pct=total>0?Math.round(done/total*100):0;
+  const totalPending=total-done;
+
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-fill').style.background=
+    pct===100?'var(--green)':pct>=80?'var(--amber)':'var(--red)';
+  document.getElementById('progress-text').textContent=`${done} of ${total} items completed (${pct}%)`;
+
+  document.getElementById('kpi-done-val').textContent=done;
+  document.getElementById('kpi-total-val').textContent=total;
+  document.getElementById('kpi-pend-val').textContent=totalPending;
+  document.getElementById('kpi-esc-val').textContent=esc;
+  document.getElementById('kpi-rate-val').textContent=pct+'%';
+  // mini bars
+  const doneBar=document.getElementById('kpi-done-bar');
+  if(doneBar){doneBar.style.width=pct+'%';}
+  const escBar=document.getElementById('kpi-esc-bar');
+  if(escBar){escBar.style.width=Math.min(esc*10,100)+'%';}
+  const rateBar=document.getElementById('kpi-rate-bar');
+  if(rateBar){rateBar.style.width=pct+'%';}
+  // pending bar
+  const pendBar=document.getElementById('kpi-pend-bar');
+  if(pendBar){pendBar.style.width=total>0?Math.round(totalPending/total*100)+'%':'100%';}
+  // rate color
+  const rateVal=document.getElementById('kpi-rate-val');
+  if(rateVal){rateVal.style.color=pct===100?'var(--green)':pct>=80?'var(--amber)':'var(--red)';}
+  // rate bar color via CSS class trick — just update bar fill color
+  if(rateBar){rateBar.style.background=pct===100?'var(--green)':pct>=80?'var(--amber)':'var(--red)';}
+
+
+  // ── Per-section pending breakdown inside the Pending KPI card ──
+  const breakdown=document.getElementById('pend-section-breakdown');
+  if(breakdown){
+    const withPending=secPending.filter(s=>s.pending>0);
+    if(withPending.length===0){
+      breakdown.innerHTML=`<div style="display:flex;align-items:center;gap:6px;padding:3px 0">
+        <span style="font-size:13px">✅</span>
+        <span style="font-size:11px;font-weight:600;color:var(--green)">All sections complete!</span>
+      </div>`;
+    } else {
+      breakdown.innerHTML=withPending.map(s=>{
+        const barPct=s.total>0?Math.round(s.pending/s.total*100):0;
+        const urgency=s.pending===s.total?'var(--red)':s.pending>2?'var(--amber)':'var(--gold)';
+        return `<div style="display:flex;flex-direction:column;gap:2px;padding:4px 0;border-bottom:1px solid rgba(186,117,23,.12)" class="pend-sec-row" onclick="switchToSection('${s.id}',document.querySelector('[data-section=\\'${s.id}\\']'))" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:6px;cursor:pointer" onclick="switchToSection('${s.id}',document.querySelector('[data-section=\\'${s.id}\\']'))">
+            <span style="font-size:12px;width:18px;text-align:center;flex-shrink:0">${s.icon}</span>
+            <span style="font-size:11px;font-weight:600;color:var(--navy);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">§${s.id} — ${s.name.length>22?s.name.substring(0,22)+'…':s.name}</span>
+            <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:${urgency};flex-shrink:0;padding:1px 7px;background:${urgency}18;border-radius:4px;border:1px solid ${urgency}44">${s.pending} left</span>
+          </div>
+          <div style="height:4px;background:var(--border);border-radius:2px;margin-left:24px;overflow:hidden">
+            <div style="height:100%;width:${barPct}%;background:${urgency};border-radius:2px;transition:width .4s ease"></div>
+          </div>
+        </div>`;
+      }).join('')+`<div style="padding-top:5px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:10px;color:var(--text-faint);font-family:var(--font-mono)">${withPending.length} section${withPending.length>1?'s':''} with pending items</span>
+        <span style="font-size:10px;color:var(--amber);font-family:var(--font-mono);font-weight:600">Click row to jump ↗</span>
+      </div>`;
+    }
+  }
+
+  const navBadge=document.getElementById('nav-badge-all');
+  if(navBadge)navBadge.textContent=`${done}/${total}`;
+
+  const escCountEls=document.querySelectorAll('#nav-esc-count,#mob-esc-badge');
+  escCountEls.forEach(el=>{
+    el.textContent=esc;
+    if(el.classList.contains('mob-badge'))el.classList.toggle('show',esc>0);
+  });
+
+  // Ring
+  const circumference=2*Math.PI*22;
+  const offset=circumference*(1-pct/100);
+  const ring=document.getElementById('ring-circle');
+  if(ring){
+    ring.style.strokeDashoffset=offset;
+    ring.style.stroke=pct===100?'#1D9E75':pct>=80?'#BA7517':'#C0392B';
+  }
+  document.getElementById('ring-pct').textContent=pct+'%';
+  document.getElementById('ring-count').textContent=`${done} of ${total} complete`;
+  const ringEsc=document.getElementById('ring-esc');
+  if(ringEsc)ringEsc.textContent=esc>0?`⚠ ${esc} escalated`:'';
+}
+
+// ════════════════════════════════════════════════════════════════
+// ESCALATION LOG TAB
+// ════════════════════════════════════════════════════════════════
+function renderEscalationTab(){
+  const container=document.getElementById('tab-escalation');
+  const escItems=[];
+  SECTIONS.forEach(sec=>sec.items.forEach(item=>{
+    const st=state.items[item.id];
+    if(st&&st.esc)escItems.push({sec,item,st});
+  }));
+
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:17px;font-weight:700;color:var(--navy)">Escalation Log</div>
+      <div style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-top:2px">Items marked for escalation from today's checklist</div>
+    </div>
+    <button class="btn btn-sm btn-primary" onclick="addEscalationEntry()">+ Add Manual Entry</button>
+  </div>`;
+
+  if(escItems.length===0&&state.escalationLog.length===0){
+    html+=`<div class="log-table-wrap"><div class="log-empty"><div class="log-empty-icon">✅</div>No escalations logged for this shift.<br><span style="font-size:12px;color:var(--text-faint)">Items marked 'Escalate' on the checklist will appear here.</span></div></div>`;
+  } else {
+    html+=`<div class="log-table-wrap">`;
+    escItems.forEach((ei,i)=>{
+      const resolved=state.escalationLog.find(l=>l.itemId===ei.item.id)?.resolved||'NO';
+      const badgeClass=resolved==='YES'?'yes':resolved==='IN PROGRESS'?'progress':'no';
+      html+=`<div class="log-entry">
+        <div class="log-entry-hdr">
+          <span class="log-num">#${i+1}</span>
+          <span class="log-section-badge">Section ${ei.sec.id}</span>
+          <span style="font-size:11px;font-weight:600;font-family:var(--font-mono);color:var(--text-muted)">${ei.item.id}</span>
+          <span class="log-date">${state.meta.date||'—'}</span>
+          <span class="log-shift">${state.meta.shift||'—'}</span>
+          <span class="resolve-badge ${badgeClass}">${resolved}</span>
+        </div>
+        <div class="log-item-text">${ei.item.text}</div>
+        <div class="log-action">${ei.st.escNote||'No corrective action documented yet.'}</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" class="qapi-input" style="flex:1;min-width:200px" placeholder="Corrective action taken / notified…" value="${ei.st.escNote||''}" oninput="saveEscNote('${ei.item.id}',this.value)">
+          <select class="qapi-input" onchange="setEscResolved('${ei.item.id}',this.value)">
+            <option ${resolved==='NO'?'selected':''}>NO</option>
+            <option ${resolved==='IN PROGRESS'?'selected':''}>IN PROGRESS</option>
+            <option ${resolved==='YES'?'selected':''}>YES</option>
+          </select>
+        </div>
+      </div>`;
+    });
+    // Manual entries
+    state.escalationLog.filter(l=>!escItems.find(ei=>ei.item.id===l.itemId)).forEach((entry,i)=>{
+      const badgeClass=entry.resolved==='YES'?'yes':entry.resolved==='IN PROGRESS'?'progress':'no';
+      html+=`<div class="log-entry">
+        <div class="log-entry-hdr">
+          <span class="log-num">#M${i+1}</span>
+          <span class="log-section-badge">${entry.section}</span>
+          <span class="log-date">${entry.date||'—'}</span>
+          <span class="log-shift">${entry.shift||'—'}</span>
+          <span class="resolve-badge ${badgeClass}">${entry.resolved||'NO'}</span>
+          <button onclick="removeEscEntry(${i})" style="margin-left:auto;background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:16px" title="Remove">×</button>
+        </div>
+        <div class="log-item-text">${entry.finding||'—'}</div>
+        <div class="log-action">${entry.action||'No action documented.'}</div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // Add entry form
+  html+=`
+  <div id="esc-add-form" class="add-card hidden" style="margin-top:16px">
+    <div class="add-card-field"><label>Section</label><select id="esc-sec">
+      <option>A - STAT Labs</option><option>B - Change of Condition</option>
+      <option>C - Medication</option><option>D - Physician Notify</option>
+      <option>E - HIPAA</option><option>F - Documentation</option>
+      <option>G - Weekend Supervisor</option><option>H - QAPI</option>
+    </select></div>
+    <div class="add-card-field"><label>Date</label><input type="date" id="esc-date" value="${state.meta.date||''}"></div>
+    <div class="add-card-field"><label>Shift</label><select id="esc-shift">
+      <option value="">Select…</option><option>DON/Day</option><option>Evening</option><option>Night</option><option>Weekend</option>
+    </select></div>
+    <div class="add-card-field full-span"><label>Finding Description</label><input type="text" id="esc-finding" placeholder="Describe the compliance finding…"></div>
+    <div class="add-card-field full-span"><label>Corrective Action Taken</label><input type="text" id="esc-action" placeholder="Action taken / Notified: Name, Title, Time, Response…"></div>
+    <div class="add-card-field full-span"><label>Notified (Name/Title)</label><input type="text" id="esc-notified" placeholder="e.g. Jane Smith, DON — 14:32"></div>
+    <div class="add-card-field"><label>Resolved?</label><select id="esc-resolved">
+      <option>NO</option><option>IN PROGRESS</option><option>YES</option>
+    </select></div>
+    <div class="add-card-actions">
+      <button class="btn" onclick="document.getElementById('esc-add-form').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitEscEntry()">Add Entry</button>
+    </div>
+  </div>`;
+
+  container.innerHTML=html;
+}
+
+function addEscalationEntry(){
+  document.getElementById('esc-add-form').classList.remove('hidden');
+  document.getElementById('esc-add-form').scrollIntoView({behavior:'smooth'});
+}
+function setEscResolved(itemId,val){
+  let entry=state.escalationLog.find(l=>l.itemId===itemId);
+  if(!entry){entry={itemId};state.escalationLog.push(entry);}
+  entry.resolved=val;saveState();
+}
+function submitEscEntry(){
+  const entry={
+    id:Date.now(),section:document.getElementById('esc-sec').value,
+    date:document.getElementById('esc-date').value,
+    shift:document.getElementById('esc-shift').value,
+    finding:document.getElementById('esc-finding').value,
+    action:document.getElementById('esc-action').value,
+    notified:document.getElementById('esc-notified').value,
+    resolved:document.getElementById('esc-resolved').value,
+  };
+  state.escalationLog.push(entry);saveState();renderEscalationTab();
+}
+function removeEscEntry(idx){
+  const manualEntries=state.escalationLog.filter(l=>!SECTIONS.flatMap(s=>s.items).find(i=>i.id===l.itemId));
+  manualEntries.splice(idx,1);
+  state.escalationLog=state.escalationLog.filter(l=>SECTIONS.flatMap(s=>s.items).find(i=>i.id===l.itemId)||manualEntries.includes(l));
+  saveState();renderEscalationTab();
+}
+
+// ════════════════════════════════════════════════════════════════
+// STAT LOG TAB
+// ════════════════════════════════════════════════════════════════
+function renderStatTab(){
+  const container=document.getElementById('tab-stat');
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:17px;font-weight:700;color:var(--navy)">STAT Order Tracking Log</div>
+      <div style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-top:2px">Portal confirmation # required for every STAT order — red = missing</div>
+    </div>
+    <button class="btn btn-sm btn-primary" onclick="addStatEntry()">+ New STAT Order</button>
+  </div>`;
+
+  if(state.statLog.length===0){
+    html+=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:48px 24px;text-align:center;color:var(--text-muted)">
+      <div style="font-size:40px;margin-bottom:12px">🔬</div>No STAT orders logged yet.<br><span style="font-size:12px;color:var(--text-faint)">Add entries for each STAT lab order placed this shift.</span>
+    </div>`;
+  } else {
+    state.statLog.forEach((entry,i)=>{
+      const hasConf=!!(entry.confNum&&entry.confNum.trim());
+      html+=`<div class="stat-entry">
+        <div class="stat-entry-hdr">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint)">#${i+1}</span>
+          <span style="font-size:13px;font-weight:600;color:var(--navy)">${entry.resident||'—'}</span>
+          <span style="font-size:11px;color:var(--text-muted)">${entry.date||'—'} · ${entry.shift||'—'}</span>
+          <span style="font-size:12px;color:var(--text-muted)">${entry.tests||'—'}</span>
+          <span class="stat-conf ${hasConf?'has-conf':'no-conf'}">${hasConf?'✓ CONF: '+entry.confNum:'⚠ NO CONFIRMATION #'}</span>
+          <button onclick="removeStatEntry(${i})" style="background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:18px;margin-left:4px" title="Remove">×</button>
+        </div>
+        <div class="stat-body">
+          <div class="stat-field"><label>Date</label><input type="date" value="${entry.date||''}" oninput="updateStat(${i},'date',this.value)"></div>
+          <div class="stat-field"><label>Shift</label><select oninput="updateStat(${i},'shift',this.value)">
+            <option ${!entry.shift?'selected':''} value="">Select…</option>
+            ${['DON/Day','Evening','Night','Weekend'].map(s=>`<option ${entry.shift===s?'selected':''}>${s}</option>`).join('')}
+          </select></div>
+          <div class="stat-field"><label>Resident Name</label><input type="text" value="${entry.resident||''}" placeholder="Full name" oninput="updateStat(${i},'resident',this.value)"></div>
+          <div class="stat-field"><label>Ordering Provider</label><input type="text" value="${entry.provider||''}" placeholder="Provider name" oninput="updateStat(${i},'provider',this.value)"></div>
+          <div class="stat-field" style="grid-column:span 2"><label>Tests Ordered</label><input type="text" value="${entry.tests||''}" placeholder="CBC, CMP, Chest X-Ray, Ammonia…" oninput="updateStat(${i},'tests',this.value)"></div>
+          <div class="stat-field" style="background:${entry.confNum?'var(--green-pale)':'var(--red-pale)'};padding:8px;border-radius:8px;border:1px solid ${entry.confNum?'#9FE1CB':'#f09595'}">
+            <label style="color:${entry.confNum?'var(--green)':'var(--red)'}">⚡ Portal Confirmation #</label>
+            <input type="text" value="${entry.confNum||''}" placeholder="Enter portal confirmation #" oninput="updateStat(${i},'confNum',this.value)" style="border-color:${entry.confNum?'#9FE1CB':'#f09595'}">
+          </div>
+          <div class="stat-field"><label>Expected Tech Arrival</label><input type="text" value="${entry.expectedArrival||''}" placeholder="e.g. 14:45 (90 min)" oninput="updateStat(${i},'expectedArrival',this.value)"></div>
+          <div class="stat-field"><label>Actual Tech Arrival</label><input type="text" value="${entry.actualArrival||''}" placeholder="e.g. 14:52" oninput="updateStat(${i},'actualArrival',this.value)"></div>
+          <div class="stat-field"><label>90-Min Escalation?</label>
+            <div class="yn-group">
+              ${['YES','NO','N/A'].map(v=>`<button class="yn-btn ${v==='N/A'?'na-btn':v.toLowerCase()} ${entry.esc90===v?'active':''}" onclick="updateStat(${i},'esc90','${v}');rerenderStatBtns(${i})">${v}</button>`).join('')}
+            </div></div>
+          <div class="stat-field"><label>Specimen Collected?</label>
+            <div class="yn-group">
+              ${['YES','NO','N/A'].map(v=>`<button class="yn-btn ${v==='N/A'?'na-btn':v.toLowerCase()} ${entry.collected===v?'active':''}" onclick="updateStat(${i},'collected','${v}');rerenderStatBtns(${i})">${v}</button>`).join('')}
+            </div></div>
+          <div class="stat-field"><label>Result Received?</label>
+            <div class="yn-group">
+              ${['YES','NO','N/A'].map(v=>`<button class="yn-btn ${v==='N/A'?'na-btn':v.toLowerCase()} ${entry.resultRcvd===v?'active':''}" onclick="updateStat(${i},'resultRcvd','${v}');rerenderStatBtns(${i})">${v}</button>`).join('')}
+            </div></div>
+          <div class="stat-field"><label>Abnormal / Critical?</label>
+            <div class="yn-group">
+              ${['YES','NO','N/A'].map(v=>`<button class="yn-btn ${v==='N/A'?'na-btn':v.toLowerCase()} ${entry.abnormal===v?'active':''}" onclick="updateStat(${i},'abnormal','${v}');rerenderStatBtns(${i})">${v}</button>`).join('')}
+            </div></div>
+          <div class="stat-field"><label>Physician Notified?</label>
+            <div class="yn-group">
+              ${['YES','NO','N/A'].map(v=>`<button class="yn-btn ${v==='N/A'?'na-btn':v.toLowerCase()} ${entry.physicianNotified===v?'active':''}" onclick="updateStat(${i},'physicianNotified','${v}');rerenderStatBtns(${i})">${v}</button>`).join('')}
+            </div></div>
+          <div class="stat-field" style="grid-column:span 2"><label>Notes</label><textarea rows="2" oninput="updateStat(${i},'notes',this.value)">${entry.notes||''}</textarea></div>
+        </div>
+      </div>`;
+    });
+  }
+  container.innerHTML=html;
+  document.getElementById('nav-stat-count').textContent=state.statLog.length;
+}
+function addStatEntry(){
+  state.statLog.push({id:Date.now(),date:state.meta.date||'',shift:state.meta.shift||''});
+  saveState();renderStatTab();
+  setTimeout(()=>document.getElementById('tab-stat').lastElementChild?.scrollIntoView({behavior:'smooth'}),100);
+}
+function removeStatEntry(i){state.statLog.splice(i,1);saveState();renderStatTab();}
+function updateStat(i,key,val){state.statLog[i][key]=val;saveState();}
+function rerenderStatBtns(i){renderStatTab();}
+
+// ════════════════════════════════════════════════════════════════
+// PHYSICIAN LOG TAB
+// ════════════════════════════════════════════════════════════════
+function renderPhysicianTab(){
+  const container=document.getElementById('tab-physician');
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:17px;font-weight:700;color:var(--navy)">Physician Notification Log</div>
+      <div style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-top:2px">Required timeframes: O2 &lt;90%=15min · Temp &gt;101.5°F=30min · Abnormal STAT=30min · Critical=Immediate</div>
+    </div>
+    <button class="btn btn-sm btn-primary" onclick="addPhysEntry()">+ Log Notification</button>
+  </div>`;
+
+  if(state.physLog.length===0){
+    html+=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:48px 24px;text-align:center;color:var(--text-muted)">
+      <div style="font-size:40px;margin-bottom:12px">📞</div>No physician notifications logged yet.
+    </div>`;
+  } else {
+    state.physLog.forEach((entry,i)=>{
+      html+=`<div class="phys-entry">
+        <div class="phys-entry-hdr">
+          <span class="phys-num">#${i+1}</span>
+          <span style="font-size:13px;font-weight:600;color:var(--navy)">${entry.resident||'—'}</span>
+          <span style="font-size:11px;color:var(--text-muted)">${entry.date||'—'} · ${entry.shift||'—'}</span>
+          <span style="font-size:12px;font-weight:600;color:var(--green);font-family:var(--font-mono)">${entry.callTime||'--:--'}</span>
+          <button onclick="removePhysEntry(${i})" style="background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:18px;margin-left:auto" title="Remove">×</button>
+        </div>
+        <div class="phys-body">
+          <div class="phys-field"><label>Date</label><input type="date" value="${entry.date||''}" oninput="updatePhys(${i},'date',this.value)"></div>
+          <div class="phys-field"><label>Shift</label><select oninput="updatePhys(${i},'shift',this.value)">
+            <option value="">Select…</option>${['DON/Day','Evening','Night','Weekend'].map(s=>`<option ${entry.shift===s?'selected':''}>${s}</option>`).join('')}
+          </select></div>
+          <div class="phys-field"><label>Resident Name</label><input type="text" value="${entry.resident||''}" placeholder="Full name" oninput="updatePhys(${i},'resident',this.value)"></div>
+          <div class="phys-field"><label>Room #</label><input type="text" value="${entry.room||''}" placeholder="e.g. 114B" oninput="updatePhys(${i},'room',this.value)"></div>
+          <div class="phys-field"><label>Clinical Finding</label><input type="text" value="${entry.finding||''}" placeholder="e.g. O2 sat 87%, Temp 102.4°F" oninput="updatePhys(${i},'finding',this.value)"></div>
+          <div class="phys-field"><label>Provider Notified</label><input type="text" value="${entry.provider||''}" placeholder="Provider name + credentials" oninput="updatePhys(${i},'provider',this.value)"></div>
+          <div class="phys-field"><label>Time of Call</label><input type="time" value="${entry.callTime||''}" oninput="updatePhys(${i},'callTime',this.value)"></div>
+          <div class="phys-field"><label>Nurse Initials</label><input type="text" value="${entry.initials||''}" placeholder="e.g. JRS, LPN" oninput="updatePhys(${i},'initials',this.value)"></div>
+          <div class="phys-field" style="grid-column:span 2"><label>SBAR — Information Communicated</label><textarea rows="2" placeholder="S: … B: … A: … R: …" oninput="updatePhys(${i},'sbar',this.value)">${entry.sbar||''}</textarea></div>
+          <div class="phys-field" style="grid-column:span 2"><label>Orders Received</label><textarea rows="2" placeholder="Document verbal orders received with read-back confirmation…" oninput="updatePhys(${i},'orders',this.value)">${entry.orders||''}</textarea></div>
+        </div>
+      </div>`;
+    });
+  }
+  container.innerHTML=html;
+  document.getElementById('nav-phys-count').textContent=state.physLog.length;
+}
+function addPhysEntry(){
+  state.physLog.push({id:Date.now(),date:state.meta.date||'',shift:state.meta.shift||''});
+  saveState();renderPhysicianTab();
+  setTimeout(()=>document.getElementById('tab-physician').lastElementChild?.scrollIntoView({behavior:'smooth'}),100);
+}
+function removePhysEntry(i){state.physLog.splice(i,1);saveState();renderPhysicianTab();}
+function updatePhys(i,key,val){state.physLog[i][key]=val;saveState();}
+
+// ════════════════════════════════════════════════════════════════
+// QAPI DASHBOARD TAB
+// ════════════════════════════════════════════════════════════════
+function renderQAPI(){
+  const container=document.getElementById('tab-qapi');
+  // Compute today's stats
+  let total=0,done=0,escCount=0;
+  const secData={};
+  SECTIONS.forEach(sec=>{
+    let sdone=0,stotal=0,sesc=0;
+    sec.items.forEach(item=>{
+      const st=state.items[item.id];
+      if(!st.na){total++;stotal++;}
+      if(st.checked&&!st.na){done++;sdone++;}
+      if(st.esc){escCount++;sesc++;}
+    });
+    secData[sec.id]={done:sdone,total:stotal,esc:sesc,pct:stotal>0?Math.round(sdone/stotal*100):0};
+  });
+  const overallPct=total>0?Math.round(done/total*100):0;
+
+  let html=`
+  <div style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:20px">QAPI Compliance Dashboard</div>
+  <div class="qapi-grid">
+    <div class="qapi-card">
+      <div class="qapi-card-title" style="color:var(--navy)">📊 Today's Section Summary</div>
+      ${SECTIONS.map(sec=>{
+        const d=secData[sec.id];
+        const dotCls=d.pct===100?'dot-green':d.pct>=80?'dot-amber':'dot-red';
+        return `<div class="qapi-metric-row">
+          <div class="qapi-metric-label"><span class="status-dot ${dotCls}"></span>${sec.id} — ${sec.name.substring(0,28)}…</div>
+          <div class="qapi-metric-val" style="color:${d.pct===100?'var(--green)':d.pct>=80?'var(--amber)':'var(--red)'}">${d.pct}%</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="qapi-card">
+      <div class="qapi-card-title" style="color:var(--navy)">🎯 KPI Summary</div>
+      ${[
+        ['Overall Compliance Rate',overallPct+'%',overallPct===100?'var(--green)':overallPct>=80?'var(--amber)':'var(--red)'],
+        ['Items Completed',done+' / '+total,'var(--blue)'],
+        ['Items Escalated',escCount,escCount===0?'var(--green)':'var(--red)'],
+        ['STAT Orders Logged',state.statLog.length,'var(--blue)'],
+        ['Physician Notifications',state.physLog.length,'var(--green)'],
+        ['Missing Portal Conf #',state.statLog.filter(s=>!s.confNum).length,state.statLog.filter(s=>!s.confNum).length===0?'var(--green)':'var(--red)'],
+      ].map(([lbl,val,color])=>`<div class="qapi-metric-row">
+        <div class="qapi-metric-label">${lbl}</div>
+        <div class="qapi-metric-val" style="color:${color};font-weight:700">${val}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div id="qapi-table-wrap" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px">
+    <div style="padding:14px 16px;background:var(--navy);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:14px;font-weight:700;color:#fff">Monthly QAPI Log — Daily Entries</span>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);color:#fff" onclick="addQAPIEntry()">+ Log Today</button>
+    </div>
+    <div class="qapi-table-hdr">
+      <div>Date</div><div>Supervisor</div><div>STAT %</div><div>Physician %</div><div>Escalations</div>
+    </div>
+    ${state.qapiLog.length===0?`<div style="padding:32px;text-align:center;color:var(--text-muted);font-size:13px">No daily entries logged yet. Click "Log Today" to record today's compliance data.</div>`:
+    state.qapiLog.map((entry,i)=>`
+      <div class="qapi-table-row">
+        <div style="font-family:var(--font-mono);font-size:11px">${entry.date||'—'}</div>
+        <div style="font-size:12px">${entry.supervisor||'—'}</div>
+        <div style="font-family:var(--font-mono);font-weight:600;color:${entry.stat>=100?'var(--green)':entry.stat>=80?'var(--amber)':'var(--red)'}">${entry.stat!=null?entry.stat+'%':'—'}</div>
+        <div style="font-family:var(--font-mono);font-weight:600;color:${entry.physician>=100?'var(--green)':entry.physician>=80?'var(--amber)':'var(--red)'}">${entry.physician!=null?entry.physician+'%':'—'}</div>
+        <div style="font-family:var(--font-mono);color:${entry.escalations===0?'var(--green)':'var(--red)'}">${entry.escalations!=null?entry.escalations:'—'}</div>
+      </div>`).join('')}
+    <div class="qapi-add-row" id="qapi-quick-log" style="display:none">
+      <input type="date" class="qapi-input" id="qlog-date" value="${state.meta.date||''}">
+      <input type="text" class="qapi-input" placeholder="Supervisor name" id="qlog-sup" value="${state.meta.supervisor||''}">
+      <input type="number" class="qapi-input" placeholder="STAT %" id="qlog-stat" min="0" max="100" style="width:80px" value="${secData.A?.pct||''}">
+      <input type="number" class="qapi-input" placeholder="Physician %" id="qlog-phys" min="0" max="100" style="width:80px" value="${secData.D?.pct||''}">
+      <input type="number" class="qapi-input" placeholder="Escalations" id="qlog-esc" min="0" style="width:100px" value="${escCount}">
+      <button class="btn btn-sm btn-primary" onclick="submitQAPIEntry()">Save</button>
+      <button class="btn btn-sm" onclick="document.getElementById('qapi-quick-log').style.display='none'">Cancel</button>
+    </div>
+  </div>`;
+  container.innerHTML=html;
+}
+function addQAPIEntry(){
+  document.getElementById('qapi-quick-log').style.display='flex';
+  document.getElementById('qapi-quick-log').scrollIntoView({behavior:'smooth'});
+}
+function submitQAPIEntry(){
+  state.qapiLog.push({
+    date:document.getElementById('qlog-date').value,
+    supervisor:document.getElementById('qlog-sup').value,
+    stat:parseInt(document.getElementById('qlog-stat').value)||0,
+    physician:parseInt(document.getElementById('qlog-phys').value)||0,
+    escalations:parseInt(document.getElementById('qlog-esc').value)||0,
+  });
+  saveState();renderQAPI();
+}
+
+// ════════════════════════════════════════════════════════════════
+// META INPUTS
+// ════════════════════════════════════════════════════════════════
+function initMeta(){
+  const dateEl=document.getElementById('meta-date');
+  const now=new Date();
+  dateEl.value=state.meta.date||now.toISOString().split('T')[0];
+  document.getElementById('meta-shift').value=state.meta.shift||'';
+  document.getElementById('meta-sup').value=state.meta.supervisor||'';
+  document.getElementById('meta-cred').value=state.meta.credentials||'';
+  dateEl.addEventListener('change',e=>{state.meta.date=e.target.value;saveState();});
+  document.getElementById('meta-shift').addEventListener('change',e=>{state.meta.shift=e.target.value;saveState();});
+  document.getElementById('meta-sup').addEventListener('input',e=>{state.meta.supervisor=e.target.value;saveState();});
+  document.getElementById('meta-cred').addEventListener('input',e=>{state.meta.credentials=e.target.value;saveState();});
+}
+
+// ════════════════════════════════════════════════════════════════
+// EXPORT REPORT
+// ════════════════════════════════════════════════════════════════
+function showExport(){
+  const lines=[];
+  lines.push('LAKE MARIAM HEALTH AND REHABILITATION CENTER');
+  lines.push('DAILY COMPLIANCE IMPLEMENTATION CHECKLIST');
+  lines.push('━'.repeat(60));
+  lines.push(`Date: ${state.meta.date||'—'}   Shift: ${state.meta.shift||'—'}`);
+  lines.push(`Supervisor: ${state.meta.supervisor||'—'} ${state.meta.credentials||''}`);
+  lines.push(`Generated: ${new Date().toLocaleString()}`);
+  lines.push('━'.repeat(60));
+  let total=0,done=0,esc=0;
+  SECTIONS.forEach(sec=>{
+    lines.push('');
+    lines.push(`SECTION ${sec.id} — ${sec.name} [${sec.tag}]`);
+    lines.push('─'.repeat(50));
+    sec.items.forEach(item=>{
+      const st=state.items[item.id];
+      const mark=st.na?'[N/A]':st.checked?'[ ✓ ]':'[   ]';
+      const escMark=st.esc?' ⚠ ESCALATED':'';
+      lines.push(`  ${mark} ${item.id}: ${item.text}${escMark}`);
+      if(st.note)lines.push(`         📝 Note: ${st.note}`);
+      if(st.esc&&st.escNote)lines.push(`         ⚠ Escalation action: ${st.escNote}`);
+      if(!st.na)total++;
+      if(!st.na&&st.checked)done++;
+      if(st.esc)esc++;
+    });
+  });
+  const pct=total>0?Math.round(done/total*100):0;
+  lines.push('');lines.push('━'.repeat(60));
+  lines.push('SUMMARY');
+  lines.push(`  ✓ Completed: ${done} / ${total} (${pct}%)`);
+  lines.push(`  ⚠ Escalated: ${esc} items`);
+  lines.push(`  🔬 STAT Orders Logged: ${state.statLog.length}`);
+  lines.push(`  📞 Physician Notifications: ${state.physLog.length}`);
+  if(state.statLog.length>0){
+    lines.push('');lines.push('STAT ORDER LOG:');
+    state.statLog.forEach((s,i)=>{
+      lines.push(`  ${i+1}. ${s.resident||'—'} | ${s.tests||'—'} | Conf#: ${s.confNum||'⚠ MISSING'} | Notified: ${s.physicianNotified||'—'}`);
+    });
+  }
+  if(state.physLog.length>0){
+    lines.push('');lines.push('PHYSICIAN NOTIFICATION LOG:');
+    state.physLog.forEach((p,i)=>{
+      lines.push(`  ${i+1}. ${p.resident||'—'} | ${p.finding||'—'} | Provider: ${p.provider||'—'} | ${p.callTime||'—'}`);
+    });
+  }
+  lines.push('');
+  lines.push(`Supervisor Signature: ${state.meta.supervisor||'________________'} ${state.meta.credentials||''}`);
+  lines.push(`Submitted: ${new Date().toLocaleString()}`);
+  lines.push('━'.repeat(60));
+  lines.push('PRIVILEGED & CONFIDENTIAL — ATTORNEY-CLIENT WORK PRODUCT');
+  document.getElementById('report-content').textContent=lines.join('\n');
+  document.getElementById('modal-export').classList.add('show');
+}
+function copyReport(){
+  navigator.clipboard.writeText(document.getElementById('report-content').textContent).then(()=>{
+    const btn=document.querySelector('#modal-export .btn-primary');
+    btn.textContent='✓ Copied!';
+    setTimeout(()=>btn.textContent='📋 Copy to Clipboard',2000);
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// RESET
+// ════════════════════════════════════════════════════════════════
+function resetDay(){document.getElementById('modal-reset').classList.add('show');}
+function confirmReset(){
+  SECTIONS.forEach(s=>s.items.forEach(item=>{
+    state.items[item.id]={checked:false,na:false,esc:false,note:'',escNote:''};
+  }));
+  state.escalationLog=state.escalationLog.filter(l=>l.id); // keep manual only... actually clear all
+  state.escalationLog=[];state.statLog=[];state.physLog=[];
+  const now=new Date();
+  state.meta.date=now.toISOString().split('T')[0];
+  saveState();
+  document.getElementById('modal-reset').classList.remove('show');
+  document.getElementById('meta-date').value=state.meta.date;
+  renderChecklist();renderEscalationTab();renderStatTab();renderPhysicianTab();
+  updateProgress();
+}
+
+// Close modal on bg click
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('show');});
+});
+
+// ════════════════════════════════════════════════════════════════
+const DEFAULT_GOALS = [
+  {id:'dg1',text:'Verify all STAT orders have portal confirmation numbers',tag:'F773',done:false},
+  {id:'dg2',text:'Complete morning DON clinical stand-up review',tag:'F684',done:false},
+  {id:'dg3',text:'Audit high-risk medication administration records',tag:'F684',done:false},
+  {id:'dg4',text:'Conduct spot HIPAA privacy interview with 1 nurse',tag:'F842',done:false},
+  {id:'dg5',text:'Review all change-of-condition assessments from prior shift',tag:'F684',done:false},
+];
+const GOAL_TAG_COLORS = {
+  'F773':'#1565C0','F684':'#B71C1C','F842':'#E65100',
+  'QAPI':'#00695C','Custom':'#534AB7'
+};
+
+function getGoals(){
+  const today = getTodayStr();
+  if(!state.goals) state.goals = {};
+  if(!state.goals[today]){
+    state.goals[today] = DEFAULT_GOALS.map(g=>({...g,id:g.id+'-'+today}));
+  }
+  return state.goals[today];
+}
+function renderGoals(){
+  const goals = getGoals();
+  const list = document.getElementById('goals-list');
+  if(!list) return;
+  const doneCount = goals.filter(g=>g.done).length;
+  const countEl = document.getElementById('goals-done-count');
+  if(countEl) countEl.textContent = doneCount+'/'+goals.length;
+  list.innerHTML = goals.map((g,i)=>{
+    const tc = GOAL_TAG_COLORS[g.tag]||'#534AB7';
+    return `<div class="goal-item" onclick="toggleGoal(${i})">
+      <div class="goal-cb ${g.done?'done':''}"></div>
+      <div class="goal-text ${g.done?'done-text':''}">${g.text}</div>
+      <span class="goal-tag" style="background:${tc}18;color:${tc};border:1px solid ${tc}33">${g.tag||'Custom'}</span>
+      <button onclick="event.stopPropagation();removeGoal(${i})" style="background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:13px;padding:0 2px;flex-shrink:0" title="Remove">×</button>
+    </div>`;
+  }).join('') || '<div style="font-size:11px;color:var(--text-faint);padding:4px 0">No goals yet — add one below.</div>';
+}
+function toggleGoal(idx){
+  const goals = getGoals();
+  goals[idx].done = !goals[idx].done;
+  saveState(); renderGoals();
+}
+function removeGoal(idx){
+  const today = getTodayStr();
+  state.goals[today].splice(idx,1);
+  saveState(); renderGoals();
+}
+function addGoal(){
+  const inp = document.getElementById('add-goal-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  const today = getTodayStr();
+  if(!state.goals) state.goals={};
+  if(!state.goals[today]) state.goals[today]=DEFAULT_GOALS.map(g=>({...g,id:g.id+'-'+today}));
+  state.goals[today].push({id:'goal-'+Date.now(),text,tag:'Custom',done:false});
+  inp.value='';
+  saveState(); renderGoals();
+}
+function getTodayStr(){
+  return new Date().toISOString().split('T')[0];
+}
+
+// ════════════════════════════════════════════════════════════════
+// CALENDAR SYSTEM
+// ════════════════════════════════════════════════════════════════
+let calView = 'month'; // day | week | month | quarter | annual
+let calOffset = 0;     // offset in view-units from today
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOWS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function setCalView(view, el){
+  calView = view; calOffset = 0;
+  document.querySelectorAll('.cal-view-btn').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderCal();
+}
+function calNav(dir){ calOffset += dir; renderCal(); }
+
+function renderCal(){
+  const wrap = document.getElementById('cal-render');
+  if(!wrap) return;
+  const today = new Date();
+  const navTitle = document.getElementById('cal-nav-title');
+
+  if(calView==='day'){
+    // day view: show today label + goal summary only
+    const d = new Date(today);
+    d.setDate(d.getDate() + calOffset);
+    navTitle.textContent = d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    wrap.innerHTML=`<div style="padding:8px 0;font-size:12px;color:var(--text-muted);text-align:center">
+      ${calOffset===0?'<span style="color:var(--green);font-weight:600">📅 Today</span> — view goals above':'Day view: '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+      ${['Morning (7–12)','Afternoon (12–17)','Evening (17–23)','Night (23–7)'].map(shift=>`
+        <div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--bg)">
+          <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:.06em;margin-bottom:4px">${shift}</div>
+          <div style="font-size:11px;color:var(--text-faint)">No events</div>
+        </div>`).join('')}
+    </div>`;
+
+  } else if(calView==='week'){
+    const d = new Date(today);
+    d.setDate(d.getDate() - d.getDay() + calOffset*7); // week start Sun
+    const weekStart = new Date(d);
+    const weekEnd = new Date(d); weekEnd.setDate(weekEnd.getDate()+6);
+    navTitle.textContent = weekStart.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+weekEnd.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    let html='<div class="cal-week-single">';
+    for(let i=0;i<7;i++){
+      const day = new Date(weekStart); day.setDate(day.getDate()+i);
+      const isToday = day.toDateString()===today.toDateString();
+      const dayStr = day.toISOString().split('T')[0];
+      const hasData = !!(state.qapiLog&&state.qapiLog.find(q=>q.date===dayStr));
+      html+=`<div class="cal-week-day ${isToday?'today':''}" onclick="setCalViewDay('${dayStr}')">
+        <div class="wd-dow">${DOWS[day.getDay()]}</div>
+        <div class="wd-num">${day.getDate()}</div>
+        <div class="wd-dot ${hasData?'show':''}"></div>
+      </div>`;
+    }
+    html+='</div>';
+    wrap.innerHTML=html;
+
+  } else if(calView==='month'){
+    const ref = new Date(today.getFullYear(), today.getMonth()+calOffset, 1);
+    navTitle.textContent = MONTHS[ref.getMonth()]+' '+ref.getFullYear();
+    const firstDay = ref.getDay();
+    const daysInMonth = new Date(ref.getFullYear(), ref.getMonth()+1, 0).getDate();
+    const prevDays = new Date(ref.getFullYear(), ref.getMonth(), 0).getDate();
+    let html='<div class="cal-dow-row">'+DOWS.map(d=>`<div class="cal-dow">${d}</div>`).join('')+'</div><div class="cal-weeks">';
+    let dayCount=1, nextDay=1, cells=[];
+    for(let i=0;i<firstDay;i++) cells.push({day:prevDays-firstDay+1+i,type:'prev'});
+    for(let i=1;i<=daysInMonth;i++) cells.push({day:i,type:'cur'});
+    while(cells.length%7!==0) cells.push({day:nextDay++,type:'next'});
+    for(let w=0;w<cells.length/7;w++){
+      html+='<div class="cal-week-row">';
+      for(let d=0;d<7;d++){
+        const cell=cells[w*7+d];
+        const fullDate = cell.type==='cur'?new Date(ref.getFullYear(),ref.getMonth(),cell.day):null;
+        const isToday = fullDate&&fullDate.toDateString()===today.toDateString();
+        const dayStr = fullDate?fullDate.toISOString().split('T')[0]:'';
+        const hasData = dayStr&&state.qapiLog&&state.qapiLog.find(q=>q.date===dayStr);
+        html+=`<div class="cal-day ${isToday?'today':''} ${cell.type!=='cur'?'other-month':''} ${hasData?'has-data':''}" onclick="${dayStr?`selectCalDay('${dayStr}')`:''}">
+          ${cell.day}
+        </div>`;
+      }
+      html+='</div>';
+    }
+    html+='</div>';
+    wrap.innerHTML=html;
+
+  } else if(calView==='quarter'){
+    const qStart = Math.floor((today.getMonth()+calOffset*3)/3)*3;
+    const qYear = today.getFullYear()+Math.floor((today.getMonth()+calOffset*3)/12);
+    const qNum = Math.floor(qStart/3)+1;
+    navTitle.textContent = `Q${qNum} ${qYear}`;
+    let html='<div class="cal-quarter-grid">';
+    for(let m=0;m<3;m++){
+      const month=qStart+m; const year=qYear+Math.floor(month/12); const mo=month%12;
+      const daysInMonth = new Date(year,mo+1,0).getDate();
+      const firstDay = new Date(year,mo,1).getDay();
+      html+=`<div class="cal-quarter-month">
+        <div class="cqm-title">${MONTHS[mo].substring(0,3)} ${year}</div>
+        <div class="cqm-mini">
+          ${DOWS.map(d=>`<div class="cqm-day" style="font-weight:700;color:var(--text-faint)">${d[0]}</div>`).join('')}
+          ${Array(firstDay).fill('<div class="cqm-day"></div>').join('')}
+          ${Array.from({length:daysInMonth},(_,i)=>{
+            const d=new Date(year,mo,i+1);
+            const isToday=d.toDateString()===today.toDateString();
+            return `<div class="cqm-day ${isToday?'today':''}">${i+1}</div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+    html+='</div>';
+    wrap.innerHTML=html;
+
+  } else if(calView==='annual'){
+    const year = today.getFullYear()+calOffset;
+    navTitle.textContent = `${year} Annual Overview`;
+    let html='<div class="cal-annual-grid">';
+    for(let m=0;m<12;m++){
+      const daysInMonth = new Date(year,m+1,0).getDate();
+      const firstDay = new Date(year,m,1).getDay();
+      html+=`<div class="cal-quarter-month">
+        <div class="cqm-title">${MONTHS[m].substring(0,3)}</div>
+        <div class="cqm-mini">
+          ${DOWS.map(d=>`<div class="cqm-day" style="font-weight:700;color:var(--text-faint)">${d[0]}</div>`).join('')}
+          ${Array(firstDay).fill('<div class="cqm-day"></div>').join('')}
+          ${Array.from({length:daysInMonth},(_,i)=>{
+            const d=new Date(year,m,i+1);
+            const isToday=d.toDateString()===today.toDateString();
+            const dayStr=d.toISOString().split('T')[0];
+            const hasData=state.qapiLog&&state.qapiLog.find(q=>q.date===dayStr);
+            return `<div class="cqm-day ${isToday?'today':''}" style="${hasData?'background:var(--green-pale);color:var(--green);border-radius:3px':''}">${i+1}</div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+    html+='</div>';
+    wrap.innerHTML=html;
+  }
+}
+
+function selectCalDay(dateStr){
+  // highlight selected day
+  document.querySelectorAll('.cal-day').forEach(d=>d.classList.remove('selected'));
+  // find and highlight
+  event.target.classList.add('selected');
+}
+function setCalViewDay(dateStr){ calView='day'; calOffset=0; renderCal(); }
+
+function initCalHeader(){
+  const today = new Date();
+  const dayEl = document.getElementById('cal-today-label');
+  const subEl = document.getElementById('cal-today-sub');
+  if(dayEl) dayEl.textContent = today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  if(subEl) subEl.textContent = today.toLocaleDateString('en-US',{year:'numeric'}) + ' · Shift Compliance Goals';
+}
+
+// ════════════════════════════════════════════════════════════════
+// COLOR PICKER
+// ════════════════════════════════════════════════════════════════
+let cpCurrentSection = null;
+let cpDraft = {color:'', bg:''};
+
+function openColorPicker(secId, e){
+  e.stopPropagation(); // don't toggle section collapse
+  cpCurrentSection = secId;
+  const sec = SECTIONS.find(s=>s.id===secId);
+  const current = getSectionColor(secId);
+  cpDraft = {color:current.color, bg:current.bg};
+
+  // Preview
+  document.getElementById('cp-prev-icon').textContent = sec.icon;
+  document.getElementById('cp-prev-name').textContent = `Section ${sec.id} — ${sec.name}`;
+  document.getElementById('cp-prev-tag').textContent = sec.tag;
+  updateCPPreview();
+
+  // Build preset swatches
+  const presetsEl = document.getElementById('cp-presets');
+  presetsEl.innerHTML = PRESET_COLORS.map((p,i)=>`
+    <div class="cp-preset ${p.color===current.color?'selected':''}" id="cppreset-${i}"
+         onclick="selectPreset(${i})" style="background:${p.bg}">
+      <div class="cp-preset-swatch" style="background:${p.color}"></div>
+      <div class="cp-preset-name" style="color:${p.color}">${p.label}</div>
+    </div>`).join('');
+
+  // Sync inputs
+  document.getElementById('cp-color-wheel').value = current.color;
+  document.getElementById('cp-hex-color').value = current.color;
+  document.getElementById('cp-bg-wheel').value = current.bg;
+  document.getElementById('cp-hex-bg').value = current.bg;
+
+  document.getElementById('color-picker-modal').classList.add('show');
+}
+
+function updateCPPreview(){
+  const prev = document.getElementById('cp-preview');
+  const nameEl = document.getElementById('cp-prev-name');
+  const tagEl = document.getElementById('cp-prev-tag');
+  prev.style.background = cpDraft.bg;
+  prev.style.borderColor = cpDraft.color;
+  nameEl.style.color = cpDraft.color;
+  tagEl.style.color = cpDraft.color;
+  tagEl.style.borderColor = cpDraft.color;
+  tagEl.style.background = cpDraft.bg;
+}
+
+function selectPreset(idx){
+  const p = PRESET_COLORS[idx];
+  cpDraft = {color:p.color, bg:p.bg};
+  // Highlight selected preset
+  document.querySelectorAll('.cp-preset').forEach((el,i)=>el.classList.toggle('selected',i===idx));
+  // Sync inputs
+  document.getElementById('cp-color-wheel').value = p.color;
+  document.getElementById('cp-hex-color').value = p.color;
+  document.getElementById('cp-bg-wheel').value = p.bg;
+  document.getElementById('cp-hex-bg').value = p.bg;
+  updateCPPreview();
+}
+
+function onColorWheelChange(val, type){
+  cpDraft[type] = val;
+  document.getElementById(type==='color'?'cp-hex-color':'cp-hex-bg').value = val;
+  document.querySelectorAll('.cp-preset').forEach(el=>el.classList.remove('selected'));
+  updateCPPreview();
+}
+
+function onHexInput(val, type){
+  if(/^#[0-9A-Fa-f]{6}$/.test(val)){
+    cpDraft[type] = val;
+    document.getElementById(type==='color'?'cp-color-wheel':'cp-bg-wheel').value = val;
+    document.querySelectorAll('.cp-preset').forEach(el=>el.classList.remove('selected'));
+    updateCPPreview();
+  }
+}
+
+function applySectionColor(){
+  if(!cpCurrentSection) return;
+  if(!state.sectionColors) state.sectionColors = {};
+  state.sectionColors[cpCurrentSection] = {color:cpDraft.color, bg:cpDraft.bg};
+  saveState();
+  document.getElementById('color-picker-modal').classList.remove('show');
+  renderChecklist();
+  updateProgress();
+  updateSidebarNavColors();
+}
+
+function resetSectionColor(){
+  if(!cpCurrentSection) return;
+  const def = DEFAULT_SECTION_COLORS[cpCurrentSection];
+  cpDraft = {color:def.color, bg:def.bg};
+  document.getElementById('cp-color-wheel').value = def.color;
+  document.getElementById('cp-hex-color').value = def.color;
+  document.getElementById('cp-bg-wheel').value = def.bg;
+  document.getElementById('cp-hex-bg').value = def.bg;
+  document.querySelectorAll('.cp-preset').forEach(el=>el.classList.remove('selected'));
+  updateCPPreview();
+}
+
+function updateSidebarNavColors(){
+  // Refresh nav icon backgrounds to match section colors
+  SECTIONS.forEach(sec=>{
+    const {color,bg} = getSectionColor(sec.id);
+    const navItem = document.querySelector(`.nav-item[data-section="${sec.id}"] .nav-icon`);
+    if(navItem) navItem.style.background = bg;
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// BOOT — runs after all functions are defined
+// ════════════════════════════════════════════════════════════════
+initState();
+loadState();
+initMeta();
+initCalHeader();
+renderChecklist();
+renderEscalationTab();
+renderStatTab();
+renderPhysicianTab();
+updateProgress();
+updateSidebarNavColors();
+renderGoals();
+renderCal();
+
+</script>
+</body>
+</html>
